@@ -11,6 +11,10 @@ import VM from 'scratch-vm';
 
 import Blocks from '../../containers/blocks.jsx';
 import SwiftCodeTab from '../../containers/swift-code-tab.jsx';
+import UIDesignerTab from '../../containers/ui-designer-tab.jsx';
+import IOSPreviewTab from '../../containers/ios-preview-tab.jsx';
+import XcodeExportTab from '../../containers/xcode-export-tab.jsx';
+import {UIProjectProvider} from '../../lib/ui-project-context.jsx';
 import CostumeTab from '../../containers/costume-tab.jsx';
 import TargetPane from '../../containers/target-pane.jsx';
 import SoundTab from '../../containers/sound-tab.jsx';
@@ -159,6 +163,7 @@ const GUIComponent = props => {
         fontsModalVisible,
         unknownPlatformModalVisible,
         invalidProjectModalVisible,
+        projectId,
         vm,
         ...componentProps
     } = omit(props, 'dispatch');
@@ -329,6 +334,7 @@ const GUIComponent = props => {
                 <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
+                            <UIProjectProvider key={`ui-project-${projectId || 'local'}`} projectId={projectId} vm={vm}>
                             <Tabs
                                 forceRenderTabPanel
                                 className={tabClassNames.tabs}
@@ -385,7 +391,10 @@ const GUIComponent = props => {
                                             id="gui.gui.soundsTab"
                                         />
                                     </Tab>
+                                    <Tab className={tabClassNames.tab}>{'UI Designer'}</Tab>
+                                    <Tab className={tabClassNames.tab}>{'iOS Preview'}</Tab>
                                     <Tab className={tabClassNames.tab}>{'Swift'}</Tab>
+                                    <Tab className={tabClassNames.tab}>{'Xcode Export'}</Tab>
                                 </TabList>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
@@ -429,9 +438,19 @@ const GUIComponent = props => {
                                     {soundsTabVisible ? <SoundTab vm={vm} /> : null}
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
+                                    <UIDesignerTab />
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    <IOSPreviewTab />
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
                                     <SwiftCodeTab vm={vm} />
                                 </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    <XcodeExportTab />
+                                </TabPanel>
                             </Tabs>
+                            </UIProjectProvider>
                             {backpackVisible ? (
                                 <Backpack host={backpackHost} />
                             ) : null}
@@ -573,6 +592,7 @@ GUIComponent.defaultProps = {
 
 const mapStateToProps = state => ({
     customStageSize: state.scratchGui.customStageSize,
+    projectId: state.scratchGui.projectState.projectId,
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
     // This is the button's mode, as opposed to the actual current state
     blocksId: state.scratchGui.timeTravel.year.toString(),

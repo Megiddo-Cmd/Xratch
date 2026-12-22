@@ -1,5 +1,7 @@
 import React from 'react';
 import {generateSwift} from '../../swift-codegen/src/index.js';
+import {generateSwiftFromUIAst} from '../../swift-codegen/src/ui-codegen.js';
+import {useUIProject} from '../lib/ui-project-context.jsx';
 import styles from '../components/gui/gui.css';
 
 const snapshot = vm => ({
@@ -10,69 +12,39 @@ const snapshot = vm => ({
     }))
 });
 
-class SwiftCodeTab extends React.Component {
-    constructor (props) {
-        super(props);
-        this.state = {result: generateSwift(snapshot(props.vm)), copied: false};
-        this.refreshTimer = null;
-        this.refresh = this.refresh.bind(this);
-        this.copyCode = this.copyCode.bind(this);
-    }
-
-    componentDidMount () {
-        this.props.vm.addListener('workspaceUpdate', this.refresh);
-        this.props.vm.addListener('PROJECT_CHANGED', this.refresh);
-    }
-
-    componentWillUnmount () {
-        this.props.vm.removeListener('workspaceUpdate', this.refresh);
-        this.props.vm.removeListener('PROJECT_CHANGED', this.refresh);
-        if (this.refreshTimer) clearTimeout(this.refreshTimer);
-    }
-
-    refresh () {
-        if (this.refreshTimer) clearTimeout(this.refreshTimer);
-        this.refreshTimer = setTimeout(() => {
-            this.setState({result: generateSwift(snapshot(this.props.vm)), copied: false});
-        }, 120);
-    }
-
-    async copyCode () {
+const SwiftCodeTab = ({vm}) => {
+    const {ast, blockDiagnostics} = useUIProject();
+    const [copied, setCopied] = React.useState(false);
+    const [copyError, setCopyError] = React.useState('');
+    const result = React.useMemo(() => generateSwiftFromUIAst(ast), [ast]);
+    const scratchDiagnostics = React.useMemo(() => generateSwift(snapshot(vm)).diagnostics, [vm]);
+    const diagnostics = [...blockDiagnostics, ...result.diagnostics, ...scratchDiagnostics];
+    const copyCode = async () => {
         try {
-            await navigator.clipboard.writeText(this.state.result.code);
-            this.setState({copied: true});
-            setTimeout(() => this.setState({copied: false}), 1500);
+            await navigator.clipboard.writeText(result.code);
+            setCopied(true);
+            setCopyError('');
+            window.setTimeout(() => setCopied(false), 1500);
         } catch (error) {
-            this.setState({copyError: 'Clipboard access is unavailable in this context.'});
+            setCopyError('Clipboard access is unavailable in this context.');
         }
-    }
-
-    render () {
-        const {code, diagnostics} = this.state.result;
-        return (
-            <section className={styles.swiftPanel} aria-label="Generated Swift code">
-                <header className={styles.swiftHeader}>
-                    <div>
-                        <strong>{'SwiftUI'}</strong>
-                        <span>{'Generated from supported blocks'}</span>
-                    </div>
-                    <button type="button" onClick={this.copyCode}>
-                        {this.state.copied ? 'Copied' : 'Copy code'}
-                    </button>
-                </header>
-                <pre className={styles.swiftCode}><code>{code}</code></pre>
-                <div className={styles.swiftDiagnostics} role="status">
-                    <strong>{diagnostics.length ? `${diagnostics.length} generation note(s)` : 'No generation issues'}</strong>
-                    {diagnostics.map((item, index) => (
-                        <p key={`${item.opcode}-${index}`}>
-                            <code>{item.opcode}</code>{': '}{item.message}
-                        </p>
-                    ))}
-                    {this.state.copyError ? <p>{this.state.copyError}</p> : null}
-                </div>
-            </section>
-        );
-    }
-}
+    };
+    return (
+        <section className={styles.swiftPanel} aria-label="Generated Swift code">
+            <header className={styles.swiftHeader}>
+                <div><strong>{'SwiftUI'}</strong><span>{'Generated from the shared UI AST used by Designer and Preview'}</span></div>
+                <button type="button" onClick={copyCode} disabled={!result.code}>{copied ? 'Copied' : 'Copy code'}</button>
+            </header>
+            <pre className={styles.swiftCode}><code>{result.code || 'Unable to generate SwiftUI. See diagnostics below.'}</code></pre>
+            <div className={styles.swiftDiagnostics} role="status">
+                <strong>{diagnostics.length ? `${diagnostics.length} generation note(s)` : 'No generation issues'}</strong>
+                {diagnostics.map((item, index) => <p key={`${item.opcode || item.path || 'note'}-${index}`}>
+                    {item.opcode ? <code>{item.opcode}</code> : <code>{item.path || item.severity}</code>}{': '}{item.message}
+                </p>)}
+                {copyError ? <p>{copyError}</p> : null}
+            </div>
+        </section>
+    );
+};
 
 export default SwiftCodeTab;
