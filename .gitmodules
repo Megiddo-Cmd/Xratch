@@ -1,0 +1,8 @@
+[submodule "scratch-gui"]
+	path = scratch-gui
+	url = https://github.com/TurboWarp/scratch-gui.git
+	branch = develop
+[submodule "scratch-vm"]
+	path = scratch-vm
+	url = https://github.com/TurboWarp/scratch-vm.git
+	branch = develop
