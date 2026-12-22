@@ -58,7 +58,7 @@
 
 .tab-list {
     height: $stage-menu-height;
-    width: 250px; /* Match width of the toolbox */
+    width: 360px;
     display: flex;
     align-items: flex-end;
     flex-shrink: 0;
@@ -196,6 +196,69 @@
 .blocks-wrapper {
     flex-grow: 1;
     position: relative;
+}
+
+.swift-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0.75rem;
+    padding: 1rem;
+    overflow: auto;
+    background: #f7f6fb;
+}
+
+.swift-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    color: #252336;
+}
+
+.swift-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.swift-header span {
+    color: #6d6b7b;
+    font-size: 0.8rem;
+}
+
+.swift-header button {
+    border: 0;
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.85rem;
+    background: #7657e8;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.swift-code {
+    flex: 1;
+    min-height: 12rem;
+    margin: 0;
+    padding: 1rem;
+    overflow: auto;
+    border: 1px solid #e2dff0;
+    border-radius: 0.75rem;
+    background: #211f2b;
+    color: #eeeafc;
+    font: 0.86rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre;
+}
+
+.swift-diagnostics {
+    color: #464456;
+    font-size: 0.82rem;
+}
+
+.swift-diagnostics p {
+    margin: 0.35rem 0;
 }
 
 .stage-and-target-wrapper {

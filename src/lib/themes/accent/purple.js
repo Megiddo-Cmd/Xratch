@@ -1,12 +1,12 @@
 const guiColors = {
-    'motion-primary': 'hsla(260, 60%, 60%, 1)',
-    'motion-primary-transparent': 'hsla(260, 60%, 60%, 0.9)',
-    'motion-tertiary': 'hsla(260, 42%, 51%, 1)',
+    'motion-primary': '#7657E8',
+    'motion-primary-transparent': 'rgba(118, 87, 232, 0.9)',
+    'motion-tertiary': '#5F43C6',
 
-    'looks-secondary': 'hsla(260, 60%, 60%, 1)',
-    'looks-transparent': 'hsla(260, 60%, 60%, 0.35)',
-    'looks-light-transparent': 'hsla(260, 60%, 60%, 0.15)',
-    'looks-secondary-dark': 'hsla(260, 42%, 51%, 1)'
+    'looks-secondary': '#7657E8',
+    'looks-transparent': 'rgba(118, 87, 232, 0.35)',
+    'looks-light-transparent': 'rgba(118, 87, 232, 0.15)',
+    'looks-secondary-dark': '#5F43C6'
 };
 
 const blockColors = {};

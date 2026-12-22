@@ -1,13 +1,13 @@
 {
-  "name": "scratch-gui",
-  "version": "3.2.37",
-  "description": "Graphical User Interface for creating and running Scratch 3.0 projects",
+  "name": "xratch-ide",
+  "version": "0.1.0",
+  "description": "Visual Swift and SwiftUI IDE based on TurboWarp Scratch GUI",
   "author": "Massachusetts Institute of Technology",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/LLK/scratch-gui#readme",
+  "homepage": "https://github.com/Megiddo-Cmd/Xratch",
   "repository": {
     "type": "git",
-    "url": "https://github.com/LLK/scratch-gui.git"
+    "url": "https://github.com/Megiddo-Cmd/Xratch.git"
   },
   "main": "./src/index.js",
   "scripts": {
@@ -16,7 +16,8 @@
     "test": "npm run test:lint && npm run test:unit",
     "test:lint": "eslint",
     "test:unit": "node --import ./test/register-hooks.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.mjs\"",
-    "watch": "webpack --watch"
+    "watch": "webpack --watch",
+    "test:swift-codegen": "cd swift-codegen && npm test"
   },
   "dependencies": {
     "@microbit/microbit-universal-hex": "0.2.2",
@@ -78,7 +79,7 @@
     "scratch-blocks": "github:TurboWarp/scratch-blocks#develop",
     "scratch-paint": "github:TurboWarp/scratch-paint#develop",
     "scratch-render": "github:TurboWarp/scratch-render#develop",
-    "scratch-vm": "github:TurboWarp/scratch-vm#develop",
+    "scratch-vm": "file:./scratch-vm",
     "style-loader": "^4.0.0",
     "text-encoding": "0.7.0",
     "to-style": "1.3.3",
@@ -112,5 +113,6 @@
     "eslint-plugin-react": {
       "eslint": "$eslint"
     }
-  }
+  },
+  "packageManager": "npm@10.9.9"
 }

@@ -1,0 +1,10 @@
+{
+  "name": "@xratch/swift-codegen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Scratch SB3 block graph to SwiftUI code generator for Xratch",
+  "scripts": {
+    "test": "node --test"
+  }
+}

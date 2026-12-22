@@ -10,6 +10,7 @@ import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from 'scratch-vm';
 
 import Blocks from '../../containers/blocks.jsx';
+import SwiftCodeTab from '../../containers/swift-code-tab.jsx';
 import CostumeTab from '../../containers/costume-tab.jsx';
 import TargetPane from '../../containers/target-pane.jsx';
 import SoundTab from '../../containers/sound-tab.jsx';
@@ -343,8 +344,8 @@ const GUIComponent = props => {
                                             src={codeIcon()}
                                         />
                                         <FormattedMessage
-                                            defaultMessage="Code"
-                                            description="Button to get to the code panel"
+                                            defaultMessage="Blocks"
+                                            description="Button to get to the Scratch blocks editor"
                                             id="gui.gui.codeTab"
                                         />
                                     </Tab>
@@ -384,6 +385,7 @@ const GUIComponent = props => {
                                             id="gui.gui.soundsTab"
                                         />
                                     </Tab>
+                                    <Tab className={tabClassNames.tab}>{'Swift'}</Tab>
                                 </TabList>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
@@ -425,6 +427,9 @@ const GUIComponent = props => {
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     {soundsTabVisible ? <SoundTab vm={vm} /> : null}
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    <SwiftCodeTab vm={vm} />
                                 </TabPanel>
                             </Tabs>
                             {backpackVisible ? (
