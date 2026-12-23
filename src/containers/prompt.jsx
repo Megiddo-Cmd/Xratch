@@ -4,6 +4,7 @@ import bindAll from 'lodash.bindall';
 import PromptComponent from '../components/prompt/prompt.jsx';
 import VM from 'scratch-vm';
 import {SCRATCH_MAX_CLOUD_VARIABLES} from '../lib/tw-cloud-limits.js';
+import {setVariableType} from '../lib/xratch-variable-types.js';
 
 class Prompt extends React.Component {
     constructor (props) {
@@ -14,7 +15,9 @@ class Prompt extends React.Component {
             'handleCancel',
             'handleChange',
             'handleKeyPress',
-            'handleCloudVariableOptionChange'
+            'handleCloudVariableOptionChange',
+            'handleSwiftTypeChange',
+            'handleIsStateChange'
         ]);
         this.state = {
             isAddingCloudVariableScratchSafe: (
@@ -24,6 +27,8 @@ class Prompt extends React.Component {
             inputValue: '',
             globalSelected: true,
             cloudSelected: false,
+            swiftType: 'String',
+            isState: true,
             canAddCloudVariable: (props.vm && props.vm.runtime.canAddCloudVariable()) || false
         };
     }
@@ -34,9 +39,14 @@ class Prompt extends React.Component {
         event.target.select();
     }
     handleOk () {
+        if (this.props.showVariableOptions && this.state.inputValue.trim()) {
+            setVariableType(this.state.inputValue, this.state.swiftType, this.state.isState);
+        }
         this.props.onOk(this.state.inputValue, {
             scope: this.state.globalSelected ? 'global' : 'local',
-            isCloud: this.state.cloudSelected
+            isCloud: this.state.cloudSelected,
+            swiftType: this.state.swiftType,
+            isState: this.state.isState
         });
     }
     handleCancel () {
@@ -47,6 +57,12 @@ class Prompt extends React.Component {
     }
     handleScopeOptionSelection (e) {
         this.setState({globalSelected: (e.target.value === 'global')});
+    }
+    handleSwiftTypeChange (e) {
+        this.setState({swiftType: e.target.value});
+    }
+    handleIsStateChange (e) {
+        this.setState({isState: e.target.checked});
     }
     handleCloudVariableOptionChange (e) {
         if (!this.props.showCloudOption) return;
@@ -66,18 +82,22 @@ class Prompt extends React.Component {
                 defaultValue={this.props.defaultValue}
                 globalSelected={this.state.globalSelected}
                 isStage={this.props.isStage}
+                isState={this.state.isState}
                 showListMessage={this.props.showListMessage}
                 label={this.props.label}
                 showCloudOption={this.props.showCloudOption}
                 showVariableOptions={this.props.showVariableOptions}
+                swiftType={this.state.swiftType}
                 title={this.props.title}
                 onCancel={this.handleCancel}
                 onChange={this.handleChange}
                 onCloudVarOptionChange={this.handleCloudVariableOptionChange}
                 onFocus={this.handleFocus}
+                onIsStateChange={this.handleIsStateChange}
                 onKeyPress={this.handleKeyPress}
                 onOk={this.handleOk}
                 onScopeOptionSelection={this.handleScopeOptionSelection}
+                onSwiftTypeChange={this.handleSwiftTypeChange}
             />
         );
     }

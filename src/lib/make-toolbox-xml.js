@@ -88,7 +88,6 @@ const makeToolboxXML = function (
         swiftImportCategory(), categorySeparator,
         swiftStructCategory(), categorySeparator,
         swiftVariablesCategory(), categorySeparator,
-        swiftTypedStateCategory(), categorySeparator,
         swiftViewCategory(), categorySeparator,
         swiftModifierCategory(), categorySeparator,
         swiftFlowCategory()

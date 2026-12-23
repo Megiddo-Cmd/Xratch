@@ -18,8 +18,7 @@ import dropdownCaret from './dropdown-caret.svg';
 import settingsIcon from './icon--settings.svg';
 
 /**
- * Language & Readability menu (replaces legacy theme/block-color/accent settings).
- * Locked to dark cosmic Apple glass theme.
+ * Language, Readability & Dark/Light Mode menu in Cosmic Apple glass style.
  */
 const SettingsMenu = ({
     canChangeLanguage,
@@ -33,6 +32,14 @@ const SettingsMenu = ({
 
     const togglePref = key => {
         const next = saveXratchPreferences({...prefs, [key]: !prefs[key]});
+        setPrefs(next);
+    };
+
+    const toggleColorMode = () => {
+        const next = saveXratchPreferences({
+            ...prefs,
+            colorMode: prefs.colorMode === 'light' ? 'dark' : 'light'
+        });
         setPrefs(next);
     };
 
@@ -64,6 +71,13 @@ const SettingsMenu = ({
                     {canChangeLanguage ? <LanguageMenu onRequestCloseSettings={onRequestClose} /> : null}
                 </MenuSection>
                 <MenuSection>
+                    <MenuItem onClick={toggleColorMode}>
+                        <div className={styles.option}>
+                            <span className={styles.appleToggleDot}>{prefs.colorMode === 'light' ? '☀' : '☾'}</span>
+                            <span className={styles.themeLabel}>{'화면 모드'}</span>
+                            <small className={styles.prefBadge}>{prefs.colorMode === 'light' ? 'LIGHT' : 'DARK'}</small>
+                        </div>
+                    </MenuItem>
                     <MenuItem onClick={() => togglePref('autoTranslateBlocks')}>
                         <div className={styles.option}>
                             <span className={styles.appleToggleDot}>{prefs.autoTranslateBlocks ? '●' : '○'}</span>

@@ -76,6 +76,29 @@ const PromptComponent = props => (
             </Box>
             {props.showVariableOptions ?
                 <div>
+                    <Box className={styles.optionsRow} style={{marginTop: '0.6rem', gap: '0.75rem', alignItems: 'center'}}>
+                        <label style={{display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem'}}>
+                            {'Swift 타입'}
+                            <select
+                                aria-label="Swift variable type"
+                                value={props.swiftType || 'String'}
+                                onChange={props.onSwiftTypeChange}
+                                style={{padding: '0.3rem 0.5rem', borderRadius: '6px', border: '1px solid #7c3aed', background: '#180f30', color: '#f3eeff'}}
+                            >
+                                {['String', 'Int', 'Double', 'Bool', '[String]', 'Color'].map(t => (
+                                    <option key={t} value={t}>{t}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label style={{display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.82rem'}}>
+                            <input
+                                type="checkbox"
+                                checked={props.isState !== false}
+                                onChange={props.onIsStateChange}
+                            />
+                            {'@State 선언'}
+                        </label>
+                    </Box>
                     {props.isStage ?
                         <div className={styles.infoMessage}>
                             {props.showListMessage ? (

@@ -481,9 +481,10 @@ class MenuBar extends React.Component {
             >
                 <div className={styles.mainMenu}>
                     <div className={styles.fileGroup}>
-                        <div
+                        <a
                             className={classNames(styles.menuBarItem, styles.hoverable)}
-                            onClick={this.props.onClickLogo}
+                            href="./about.html"
+                            title="Xratch IDE 소개 페이지로 이동"
                         >
                             <img
                                 alt={APP_NAME}
@@ -492,7 +493,7 @@ class MenuBar extends React.Component {
                                 id="logo_img"
                                 src={this.props.logo || xratchLogo}
                             />
-                        </div>
+                        </a>
                         {this.props.errors.length > 0 && <div>
                             <MenuLabel
                                 open={this.props.errorsMenuOpen}

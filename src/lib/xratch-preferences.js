@@ -4,7 +4,8 @@ const CHANGE_EVENT = 'xratch:preferences-changed';
 export const DEFAULT_PREFERENCES = {
     autoTranslateBlocks: true,
     readabilityMode: false,
-    lowGlassMode: false
+    lowGlassMode: false,
+    colorMode: 'dark'
 };
 
 export const SWIFT_LABELS = {
@@ -70,6 +71,7 @@ export const applyPreferenceClasses = prefs => {
         const root = document.documentElement;
         root.classList.toggle('xratch-readable-mode', Boolean(prefs.readabilityMode));
         root.classList.toggle('xratch-low-glass', Boolean(prefs.lowGlassMode));
+        root.classList.toggle('xratch-light-mode', prefs.colorMode === 'light');
     } catch (error) {
         // Non-browser environment
     }
@@ -82,7 +84,8 @@ export const loadXratchPreferences = () => {
         const prefs = {
             autoTranslateBlocks: parsed.autoTranslateBlocks !== false,
             readabilityMode: Boolean(parsed.readabilityMode),
-            lowGlassMode: Boolean(parsed.lowGlassMode)
+            lowGlassMode: Boolean(parsed.lowGlassMode),
+            colorMode: parsed.colorMode === 'light' ? 'light' : 'dark'
         };
         applyPreferenceClasses(prefs);
         return prefs;
@@ -95,7 +98,8 @@ export const saveXratchPreferences = next => {
     const prefs = {
         autoTranslateBlocks: Boolean(next.autoTranslateBlocks),
         readabilityMode: Boolean(next.readabilityMode),
-        lowGlassMode: Boolean(next.lowGlassMode)
+        lowGlassMode: Boolean(next.lowGlassMode),
+        colorMode: next.colorMode === 'light' ? 'light' : 'dark'
     };
     applyPreferenceClasses(prefs);
     try {

@@ -300,23 +300,35 @@ export const validateUIAst = ast => {
     return diagnostics;
 };
 
-const blockField = (block, key, fallback = '') => {
-    const value = block?.fields?.[key];
-    if (Array.isArray(value)) return value[0] ?? fallback;
-    if (isPlainObject(value) && Object.prototype.hasOwnProperty.call(value, 'value')) return value.value ?? fallback;
-    return value ?? fallback;
+const blockField = (block, blocks, key, fallback = '') => {
+    const fieldVal = block?.fields?.[key];
+    if (fieldVal !== undefined && fieldVal !== null) {
+        if (Array.isArray(fieldVal)) return fieldVal[0] ?? fallback;
+        if (isPlainObject(fieldVal) && Object.prototype.hasOwnProperty.call(fieldVal, 'value')) return fieldVal.value ?? fallback;
+        return fieldVal;
+    }
+    const input = block?.inputs?.[key];
+    const inputBlockId = Array.isArray(input) ? input[1] : (input?.block || input?.shadow);
+    const inputBlock = inputBlockId ? blocks?.[inputBlockId] : null;
+    if (inputBlock) {
+        const textField = inputBlock.fields?.TEXT ?? inputBlock.fields?.NUM ?? inputBlock.fields?.VALUE;
+        if (Array.isArray(textField)) return textField[0] ?? fallback;
+        if (isPlainObject(textField) && Object.prototype.hasOwnProperty.call(textField, 'value')) return textField.value ?? fallback;
+        if (textField !== undefined && textField !== null) return textField;
+    }
+    return fallback;
 };
 
-/** Convert Xratch declarative component blocks into the shared UI AST. */
+/** Convert Xratch declarative component blocks (SUBSTACK C-blocks and legacy DEPTH chains) into the shared UI AST. */
 export const uiAstFromScratchProject = project => {
     const roots = [];
     const diagnostics = [];
-    const propsFor = (type, block, isContainer) => {
-        const content = blockField(block, 'CONTENT', '');
+    const propsFor = (type, block, blocks, isContainer) => {
+        const content = blockField(block, blocks, 'CONTENT', '');
         if (isContainer) {
             if (type === 'NavigationStack') return {title: content || 'Home'};
             if (type === 'TabView') return {tabTitle: content || 'Tab'};
-            return ['VStack', 'HStack'].includes(type) ? {spacing: Number(blockField(block, 'SPACING', '12'))} : {};
+            return ['VStack', 'HStack'].includes(type) ? {spacing: Number(blockField(block, blocks, 'SPACING', '12'))} : {};
         }
         switch (type) {
         case 'Text': return {text: content || 'Text'};
@@ -327,54 +339,102 @@ export const uiAstFromScratchProject = project => {
         default: return {};
         }
     };
+    const buildNode = (block, blocks) => {
+        const opcode = String(block.opcode || '');
+        const generic = opcode === 'xratchui_component' || opcode === 'xratchui_container';
+        const blockType = generic ? blockField(block, blocks, 'TYPE', '') : opcode.slice('xratchui_'.length);
+        if (!COMPONENTS.has(blockType)) {
+            if (opcode.startsWith('xratchui_')) {
+                diagnostics.push({severity: 'warning', opcode, message: 'This UI block has no AST mapping and was omitted.'});
+            }
+            return null;
+        }
+        const isContainer = containerTypes.has(blockType);
+        let savedProps = {};
+        let savedId;
+        const serializedProps = blockField(block, blocks, 'PROPS', '');
+        if (serializedProps) {
+            try {
+                const parsed = JSON.parse(serializedProps);
+                if (isPlainObject(parsed)) {
+                    savedProps = parsed;
+                    savedId = typeof savedProps.__xratchId === 'string' ? savedProps.__xratchId : undefined;
+                    delete savedProps.__xratchId;
+                } else {
+                    diagnostics.push({severity: 'warning', opcode, message: 'UI component properties must be a JSON object; defaults were used.'});
+                }
+            } catch (error) {
+                diagnostics.push({severity: 'warning', opcode, message: 'UI component properties contain invalid JSON; defaults were used.'});
+            }
+        }
+        return makeNode(blockType, {...savedProps, ...propsFor(blockType, block, blocks, isContainer)}, [], savedId);
+    };
+    const getSubstackStart = (block, blocks) => {
+        const sub = block?.inputs?.SUBSTACK;
+        if (!sub) return null;
+        const subId = Array.isArray(sub) ? sub[1] : sub.block;
+        return subId ? blocks[subId] || null : null;
+    };
+    const walkSubstack = (startBlock, blocks, visited) => {
+        const list = [];
+        let current = startBlock;
+        while (current && !visited.has(current)) {
+            visited.add(current);
+            const node = buildNode(current, blocks);
+            if (node) {
+                const nestedStart = getSubstackStart(current, blocks);
+                if (nestedStart && containerTypes.has(node.type)) {
+                    node.children = walkSubstack(nestedStart, blocks, visited);
+                }
+                list.push(node);
+            }
+            current = current.next ? blocks[current.next] : null;
+        }
+        return list;
+    };
     for (const target of project?.targets ?? []) {
         const blocks = target.blocks ?? {};
         const starts = Object.values(blocks).filter(block => block.topLevel && String(block.opcode || '').startsWith('xratchui_'));
         for (const first of starts) {
-            const stack = [];
             const visited = new Set();
-            let block = first;
-            while (block && !visited.has(block)) {
-                visited.add(block);
-                const opcode = String(block.opcode || '');
-                const generic = opcode === 'xratchui_component' || opcode === 'xratchui_container';
-                const blockType = generic ? blockField(block, 'TYPE', '') : opcode.slice('xratchui_'.length);
-                if (!COMPONENTS.has(blockType)) {
-                    diagnostics.push({severity: 'warning', opcode, message: 'This UI block has no AST mapping and was omitted.'});
-                } else {
-                    const isContainer = containerTypes.has(blockType);
-                    const depth = generic ? Math.max(0, Math.min(20, Number(blockField(block, 'DEPTH', isContainer ? '0' : '1')) || 0)) : 0;
-                    let savedProps = {};
-                    let savedId;
-                    const serializedProps = blockField(block, 'PROPS', '');
-                    if (serializedProps) {
-                        try {
-                            const parsed = JSON.parse(serializedProps);
-                            if (isPlainObject(parsed)) {
-                                savedProps = parsed;
-                                savedId = typeof savedProps.__xratchId === 'string' ? savedProps.__xratchId : undefined;
-                                delete savedProps.__xratchId;
-                            } else {
-                                diagnostics.push({severity: 'warning', opcode, message: 'UI component properties must be a JSON object; defaults were used.'});
-                            }
-                        } catch (error) {
-                            diagnostics.push({severity: 'warning', opcode, message: 'UI component properties contain invalid JSON; defaults were used.'});
-                        }
-                    }
-                    const node = makeNode(blockType, {...savedProps, ...propsFor(blockType, block, isContainer)}, [], savedId);
-                    if (depth === 0 || stack[depth - 1]) {
-                        if (depth === 0) roots.push(node);
-                        else stack[depth - 1].children.push(node);
-                    } else {
-                        diagnostics.push({severity: 'warning', opcode, message: `Depth ${depth} has no parent container; component was placed at the root.`});
-                        roots.push(node);
-                    }
-                    stack.length = depth;
-                    if (isContainer && depth < 21) stack[depth] = node;
+            let usesSubstack = false;
+            let probe = first;
+            while (probe && !visited.has(probe)) {
+                visited.add(probe);
+                if (getSubstackStart(probe, blocks)) {
+                    usesSubstack = true;
+                    break;
                 }
-                block = block.next ? blocks[block.next] : null;
+                probe = probe.next ? blocks[probe.next] : null;
             }
-            if (block && visited.has(block)) diagnostics.push({severity: 'error', opcode: first.opcode, message: 'Cycle detected in UI component block chain.'});
+            visited.clear();
+            if (usesSubstack) {
+                roots.push(...walkSubstack(first, blocks, visited));
+            } else {
+                const stack = [];
+                let block = first;
+                while (block && !visited.has(block)) {
+                    visited.add(block);
+                    const node = buildNode(block, blocks);
+                    if (node) {
+                        const isContainer = containerTypes.has(node.type);
+                        const opcode = String(block.opcode || '');
+                        const generic = opcode === 'xratchui_component' || opcode === 'xratchui_container';
+                        const depth = generic ? Math.max(0, Math.min(20, Number(blockField(block, blocks, 'DEPTH', isContainer ? '0' : '1')) || 0)) : 0;
+                        if (depth === 0 || stack[depth - 1]) {
+                            if (depth === 0) roots.push(node);
+                            else stack[depth - 1].children.push(node);
+                        } else {
+                            diagnostics.push({severity: 'warning', opcode, message: `Depth ${depth} has no parent container; component was placed at the root.`});
+                            roots.push(node);
+                        }
+                        stack.length = depth;
+                        if (isContainer && depth < 21) stack[depth] = node;
+                    }
+                    block = block.next ? blocks[block.next] : null;
+                }
+                if (block && visited.has(block)) diagnostics.push({severity: 'error', opcode: first.opcode, message: 'Cycle detected in UI component block chain.'});
+            }
         }
     }
     if (!roots.length) return {ast: null, diagnostics};

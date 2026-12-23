@@ -27,23 +27,40 @@ const getField = (node, type) => {
     return '';
 };
 
-const flattenAst = ast => {
-    const result = [];
-    const visit = (node, depth) => {
-        if (!node || !node.type) return;
-        result.push({node, depth});
-        (node.children || []).forEach(child => visit(child, depth + 1));
-    };
-    visit(ast, 0);
-    return result;
+const createTextShadowInput = (blocks, parentId, inputName, value) => {
+    const shadowId = `${parentId}-shadow-${inputName}`;
+    blocks.createBlock({
+        id: shadowId,
+        opcode: 'text',
+        next: null,
+        parent: parentId,
+        inputs: {},
+        fields: {
+            TEXT: {name: 'TEXT', value: String(value ?? '')}
+        },
+        shadow: true,
+        topLevel: false
+    });
+    return {name: inputName, block: shadowId, shadow: shadowId};
 };
 
+/**
+ * Synchronize the UI AST into a TRUE nested Blockly C-block tree using SUBSTACK inputs
+ * and visible `text` shadow reporter blocks for CONTENT and SPACING.
+ */
 const syncAstToBlocks = (vm, ast) => {
     if (!vm?.runtime || !ast || !vm.runtime.targets?.length) return;
     const targets = vm.runtime.targets.filter(target => target.isOriginal !== false && target.blocks);
-    const uiIdsByTarget = new Map(targets.map(target => [target, new Set(
-        Object.values(target.blocks._blocks || {}).filter(isUIBlock).map(block => block.id)
-    )]));
+    const uiIdsByTarget = new Map(targets.map(target => {
+        const allBlocks = target.blocks._blocks || {};
+        const ids = new Set();
+        for (const block of Object.values(allBlocks)) {
+            if (isUIBlock(block) || (block.shadow && String(block.id || '').startsWith('xratchui-'))) {
+                ids.add(block.id);
+            }
+        }
+        return [target, ids];
+    }));
 
     for (const target of targets) {
         const blocks = target.blocks;
@@ -69,35 +86,66 @@ const syncAstToBlocks = (vm, ast) => {
             if (!Number.isFinite(block.y)) block.y = 40;
             blocks._addScript(id);
         }
-        for (const id of uiIds) blocks.deleteBlock(id);
+        for (const id of uiIds) {
+            try {
+                blocks.deleteBlock(id);
+            } catch (error) {
+                // Ignore already-removed shadow blocks
+            }
+        }
     }
 
     const target = vm.editingTarget && vm.editingTarget.isOriginal !== false ? vm.editingTarget : targets[0];
     if (!target) return;
-    const flattened = flattenAst(ast);
-    const blockIds = flattened.map(({node}) => `xratchui-${node.id}`);
-    flattened.forEach(({node, depth}, index) => {
-        const isContainer = containerTypes.has(node.type);
-        const fields = {
-            TYPE: {name: 'TYPE', value: node.type},
-            CONTENT: {name: 'CONTENT', value: getField(node, node.type)},
-            DEPTH: {name: 'DEPTH', value: String(Math.min(20, depth))},
-            SPACING: {name: 'SPACING', value: String(node.props?.spacing ?? 12)},
-            PROPS: {name: 'PROPS', value: JSON.stringify({...node.props, __xratchId: node.id})}
-        };
-        target.blocks.createBlock({
-            id: blockIds[index],
-            opcode: isContainer ? 'xratchui_container' : 'xratchui_component',
-            next: blockIds[index + 1] || null,
-            parent: index ? blockIds[index - 1] : null,
-            inputs: {},
-            fields,
-            shadow: false,
-            topLevel: index === 0,
-            x: index === 0 ? 40 : 0,
-            y: index === 0 ? 40 : 0
+    const blocks = target.blocks;
+
+    const buildChain = (nodes, parentId, isRootChain = false, depth = 0) => {
+        if (!Array.isArray(nodes) || !nodes.length) return null;
+        const ids = nodes.map(node => `xratchui-${node.id}`);
+        nodes.forEach((node, index) => {
+            const blockId = ids[index];
+            const isContainer = containerTypes.has(node.type);
+            const prevId = index > 0 ? ids[index - 1] : parentId;
+            const nextId = index + 1 < ids.length ? ids[index + 1] : null;
+            const contentValue = getField(node, node.type);
+            const spacingValue = String(node.props?.spacing ?? 12);
+
+            const inputs = {};
+            inputs.CONTENT = createTextShadowInput(blocks, blockId, 'CONTENT', contentValue);
+            if (isContainer) {
+                inputs.SPACING = createTextShadowInput(blocks, blockId, 'SPACING', spacingValue);
+            }
+
+            const fields = {
+                TYPE: {name: 'TYPE', value: node.type},
+                DEPTH: {name: 'DEPTH', value: String(Math.min(20, depth))},
+                PROPS: {name: 'PROPS', value: JSON.stringify({...node.props, __xratchId: node.id})}
+            };
+
+            const childStartId = isContainer && node.children?.length
+                ? buildChain(node.children, blockId, false, depth + 1)
+                : null;
+            if (childStartId) {
+                inputs.SUBSTACK = {name: 'SUBSTACK', block: childStartId, shadow: null};
+            }
+
+            blocks.createBlock({
+                id: blockId,
+                opcode: isContainer ? 'xratchui_container' : 'xratchui_component',
+                next: nextId,
+                parent: prevId || null,
+                inputs,
+                fields,
+                shadow: false,
+                topLevel: isRootChain && index === 0,
+                x: isRootChain && index === 0 ? 48 : 0,
+                y: isRootChain && index === 0 ? 48 : 0
+            });
         });
-    });
+        return ids[0];
+    };
+
+    buildChain([ast], null, true, 0);
     vm.emitWorkspaceUpdate?.();
 };
 
@@ -128,7 +176,7 @@ export const UIProjectProvider = ({children, projectId, vm}) => {
             return SIMULATOR_DEVICES[0].id;
         }
     });
-    const [appearance, setAppearance] = React.useState('light');
+    const [appearance, setAppearance] = React.useState('dark');
     const [studioMode, setStudioMode] = React.useState('design');
     const [lastPlacementNotice, setLastPlacementNotice] = React.useState(null);
     const [blockDiagnostics, setBlockDiagnostics] = React.useState([]);
