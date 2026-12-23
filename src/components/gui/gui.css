@@ -1002,3 +1002,612 @@ $fade-out-distance: 15px;
         min-height: 28rem;
     }
 }
+
+/* Integrated UI Stage Studio (replaces Scratch Stage in the right column) */
+.ui-stage-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid #d8d4e3;
+    border-radius: 0.75rem;
+    background: #f3f1fa;
+    color: #252336;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+.ui-stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.studio-mode-toggle {
+    display: inline-flex;
+    border: 1px solid #d4d0e0;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    background: #fff;
+}
+
+.studio-mode-toggle button {
+    border: 0;
+    padding: 0.25rem 0.6rem;
+    background: transparent;
+    color: #514d63;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.studio-mode-toggle .studio-mode-active {
+    background: #7657e8;
+    color: #fff;
+}
+
+.ui-stage-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.ui-stage-controls select,
+.ui-stage-controls button {
+    border: 1px solid #d4d0e0;
+    border-radius: 0.45rem;
+    padding: 0.22rem 0.45rem;
+    background: #fff;
+    color: #252336;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.ui-stage-canvas {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24rem;
+    max-height: 36rem;
+    padding: 0.75rem;
+    border: 1px dashed #c8c1dd;
+    border-radius: 0.65rem;
+    background: linear-gradient(135deg, #eceaf3, #e0dce9);
+    overflow: auto;
+}
+
+.studio-device-frame {
+    max-height: 100%;
+    border-width: 6px;
+    border-radius: 2rem;
+    transition: width 160ms ease, aspect-ratio 160ms ease;
+}
+
+.studio-iphone-se-frame {
+    border-radius: 1.35rem;
+}
+
+.studio-ipad-frame {
+    border-radius: 1.2rem;
+}
+
+.studio-device-ratio {
+    font-weight: 500;
+    opacity: 0.75;
+    font-size: 0.62rem;
+}
+
+.studio-node {
+    position: relative;
+    border-radius: 0.4rem;
+    transition: outline-color 100ms ease, background-color 100ms ease;
+}
+
+.studio-container-node {
+    padding: 0.25rem;
+    border: 1px dashed transparent;
+}
+
+.studio-node:hover {
+    outline: 1px dashed #a995ff;
+    outline-offset: 1px;
+}
+
+.studio-node-selected {
+    outline: 2px solid #7657e8 !important;
+    outline-offset: 1px;
+    background: rgba(118, 87, 232, 0.05);
+}
+
+.studio-node-dragging {
+    opacity: 0.45;
+}
+
+.studio-node-badge {
+    position: absolute;
+    top: -0.9rem;
+    left: 0;
+    z-index: 5;
+    padding: 0.08rem 0.35rem;
+    border-radius: 0.25rem;
+    background: #7657e8;
+    color: #fff;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.studio-invalid-badge {
+    position: absolute;
+    bottom: -1.1rem;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    background: #c83d4a;
+    color: #fff;
+    font-size: 0.6rem;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.studio-drop-inside {
+    outline: 2px dashed #7657e8 !important;
+    background: rgba(118, 87, 232, 0.12) !important;
+}
+
+.studio-drop-before-v::before,
+.studio-drop-after-v::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: #7657e8;
+    z-index: 4;
+}
+
+.studio-drop-before-v::before {
+    top: -3px;
+}
+
+.studio-drop-after-v::after {
+    bottom: -3px;
+}
+
+.studio-drop-before-h::before,
+.studio-drop-after-h::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 2px;
+    background: #7657e8;
+    z-index: 4;
+}
+
+.studio-drop-before-h::before {
+    left: -3px;
+}
+
+.studio-drop-after-h::after {
+    right: -3px;
+}
+
+.studio-drop-invalid {
+    outline: 2px solid #c83d4a !important;
+    background: rgba(200, 61, 74, 0.08) !important;
+}
+
+.studio-empty-slot {
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #c4bdd8;
+    border-radius: 0.4rem;
+    color: #7d7791;
+    font-size: 0.68rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.studio-spacer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #cfc9df;
+    border-radius: 0.35rem;
+    color: #8b859d;
+    font-size: 0.62rem;
+}
+
+.studio-quick-palette,
+.studio-palette-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.studio-palette-chip {
+    border: 1px solid #d4d0e0;
+    border-radius: 999px;
+    padding: 0.22rem 0.55rem;
+    background: #fff;
+    color: #3c345c;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: grab;
+}
+
+.studio-palette-chip:hover {
+    background: #7657e8;
+    border-color: #7657e8;
+    color: #fff;
+}
+
+.studio-palette-chip:active {
+    cursor: grabbing;
+}
+
+.studio-tree-drop-inside {
+    outline: 2px dashed #7657e8;
+    background: #f0edff !important;
+}
+
+.studio-tree-drop-before {
+    box-shadow: inset 0 2px 0 #7657e8;
+}
+
+.studio-tree-drop-after {
+    box-shadow: inset 0 -2px 0 #7657e8;
+}
+
+.ui-stage-footer {
+    font-size: 0.72rem;
+    color: #5d5773;
+    min-height: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.studio-notice-text {
+    color: #4935a2;
+    font-weight: 600;
+}
+
+.studio-notice-error {
+    color: #a52735;
+}
+
+.studio-notice-warning {
+    color: #875a08;
+}
+
+/* Cinder-inspired GUI UX upgrades */
+.studio-toggle-active {
+    background: #7657e8 !important;
+    border-color: #6042cb !important;
+    color: #fff !important;
+}
+
+.ui-stage-canvas {
+    background: radial-gradient(ellipse at center, #303039 0%, #17171c 76%);
+    border: 1px solid #262630;
+}
+
+.studio-device-frame {
+    position: relative;
+    padding: 0;
+    border: 0.28rem solid #424249;
+    border-radius: 2.35rem;
+    background: #09090b;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.studio-island-frame::before {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    z-index: 8;
+    width: 32%;
+    height: 0.78rem;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #09090b;
+    content: "";
+    pointer-events: none;
+}
+
+.studio-device-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin: 0.25rem;
+    overflow: hidden;
+    border-radius: 1.9rem;
+    background: #fff;
+    color: #1d1c22;
+}
+
+.studio-ipad-frame .studio-device-screen {
+    border-radius: 0.9rem;
+}
+
+.studio-iphone-se-frame .studio-device-screen {
+    border-radius: 1.05rem;
+}
+
+.device-dark .studio-device-screen {
+    background: #15151a;
+    color: #f4f3f8;
+}
+
+.studio-glass-frame .studio-device-screen {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.9), rgba(236, 232, 252, 0.85));
+}
+
+.device-dark.studio-glass-frame .studio-device-screen {
+    background: linear-gradient(155deg, rgba(36, 33, 52, 0.94), rgba(20, 19, 30, 0.94));
+}
+
+.studio-glass-surface {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.studio-glass-surface .studio-container-node {
+    background: rgba(255, 255, 255, 0.35);
+    border-color: rgba(118, 87, 232, 0.24);
+    border-radius: 0.75rem;
+}
+
+.device-dark .studio-glass-surface .studio-container-node {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(169, 149, 255, 0.28);
+}
+
+.cinder-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 0.38rem;
+}
+
+.cinder-palette-card {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.42rem 0.5rem;
+    border: 1px solid #d1cce0;
+    border-radius: 0.45rem;
+    background: #fff;
+    color: #2e2a42;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+}
+
+.cinder-palette-card:hover {
+    border-color: #7657e8;
+    background: #f5f2ff;
+}
+
+.cinder-palette-card:active {
+    cursor: grabbing;
+}
+
+.cinder-palette-handle {
+    color: #9690aa;
+    font-size: 0.78rem;
+    letter-spacing: -0.14em;
+    flex: 0 0 auto;
+}
+
+.cinder-palette-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cinder-container-tag {
+    margin-left: auto;
+    padding: 0.08rem 0.3rem;
+    border-radius: 999px;
+    background: #f0edff;
+    color: #5d42cc;
+    font-size: 0.58rem;
+    font-weight: 700;
+}
+
+.cinder-tree-root {
+    min-height: 6rem;
+    padding: 0.35rem;
+    border: 1px solid #dedae9;
+    border-radius: 0.5rem;
+    background: #faf9fd;
+}
+
+.cinder-tree-card {
+    min-width: 0;
+    margin: 0.28rem 0;
+    border-radius: 0.4rem;
+}
+
+.cinder-container-card {
+    border: 1px dashed #b2a8d1;
+    background: #f5f3fb;
+}
+
+.cinder-leaf-card {
+    border: 1px solid #e1ddec;
+    background: #fff;
+}
+
+.cinder-tree-card-selected {
+    outline: 2px solid #7657e8;
+    outline-offset: 0;
+}
+
+.cinder-node-header {
+    display: flex;
+    min-height: 1.95rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.38rem;
+    border-radius: 0.36rem;
+    cursor: grab;
+}
+
+.cinder-node-header:active {
+    cursor: grabbing;
+}
+
+.cinder-root-header {
+    background: #5539c4;
+    color: #fff;
+    cursor: default;
+}
+
+.cinder-node-type {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.cinder-inline-input {
+    min-width: 2.5rem;
+    flex: 1;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid #d4cee2;
+    border-radius: 0.28rem;
+    background: #fff;
+    color: #252336;
+    font: inherit;
+    font-size: 0.72rem;
+}
+
+.cinder-root-header .cinder-inline-input {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: transparent;
+}
+
+.cinder-root-badge {
+    margin-left: auto;
+    font-size: 0.6rem;
+    opacity: 0.85;
+}
+
+.cinder-remove-button {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #edeaf5;
+    color: #5e5775;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.cinder-remove-button:hover {
+    background: #c83d4a;
+    color: #fff;
+}
+
+.cinder-node-children {
+    min-height: 2rem;
+    padding: 0.15rem 0.4rem 0.35rem 0.7rem;
+}
+
+.cinder-drop-hint {
+    margin-top: 0.2rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: 0.3rem;
+    color: #847d99;
+    font-size: 0.64rem;
+    text-align: center;
+}
+
+.cinder-drop-hint:hover {
+    background: rgba(118, 87, 232, 0.08);
+    color: #5539c4;
+}
+
+.cinder-root-drop-zone {
+    margin-top: 0.35rem;
+    padding: 0.5rem;
+    border: 1px dashed #b2a8d1;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #6a637f;
+    font-size: 0.7rem;
+    text-align: center;
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.cinder-root-drop-active,
+.cinder-root-drop-zone:hover {
+    border-color: #7657e8;
+    background: #f5f2ff;
+    color: #5539c4;
+}
+
+.cinder-inline-code-wrap {
+    margin-top: 0.5rem;
+    border: 1px solid #2b293b;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    background: #1d1c28;
+}
+
+.cinder-inline-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.65rem;
+    background: #272536;
+    color: #e6e3f5;
+    font-size: 0.72rem;
+}
+
+.cinder-inline-code-header button {
+    border: 1px solid #484463;
+    border-radius: 0.3rem;
+    padding: 0.16rem 0.5rem;
+    background: #332f47;
+    color: #f3f1ff;
+    font-size: 0.68rem;
+    cursor: pointer;
+}
+
+.cinder-inline-code-header button:hover {
+    background: #7657e8;
+    border-color: #7657e8;
+}
+
+.cinder-inline-code {
+    max-height: 12rem;
+    margin: 0;
+    padding: 0.65rem;
+    overflow: auto;
+    color: #eae6ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.66rem;
+    line-height: 1.48;
+    white-space: pre;
+}

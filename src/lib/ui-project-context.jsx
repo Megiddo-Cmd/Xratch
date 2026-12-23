@@ -3,7 +3,19 @@ import {containerTypes, createDefaultUIAst, uiAstFromScratchProject} from '../..
 
 const UIProjectContext = React.createContext(null);
 const storageKey = id => `xratch.uiAst.v1.${String(id || 'local')}`;
+const deviceStorageKey = 'xratch.simulator.device.v1';
 const isUIBlock = block => String(block?.opcode || '').startsWith('xratchui_');
+
+export const SIMULATOR_DEVICES = [
+    {id: 'iphone-16-pro', label: 'iPhone 16 Pro', width: 393, height: 852, kind: 'iphone'},
+    {id: 'iphone-se', label: 'iPhone SE', width: 375, height: 667, kind: 'iphone-se'},
+    {id: 'iphone-16-pro-max', label: 'iPhone 16 Pro Max', width: 440, height: 956, kind: 'iphone'},
+    {id: 'ipad-air', label: 'iPad (세로)', width: 768, height: 1024, kind: 'ipad'},
+    {id: 'ipad-landscape', label: 'iPad (가로)', width: 1024, height: 768, kind: 'ipad'}
+];
+
+export const getSimulatorDevice = id => SIMULATOR_DEVICES.find(device => device.id === id) || SIMULATOR_DEVICES[0];
+
 const getField = (node, type) => {
     const props = node.props || {};
     if (type === 'NavigationStack') return props.title || 'Home';
@@ -107,15 +119,34 @@ export const UIProjectProvider = ({children, projectId, vm}) => {
             return createDefaultUIAst();
         }
     });
+    const [selectedId, setSelectedId] = React.useState(ast.id);
+    const [deviceId, setDeviceIdState] = React.useState(() => {
+        try {
+            const saved = window.localStorage.getItem(deviceStorageKey);
+            return saved ? getSimulatorDevice(saved).id : SIMULATOR_DEVICES[0].id;
+        } catch (error) {
+            return SIMULATOR_DEVICES[0].id;
+        }
+    });
+    const [appearance, setAppearance] = React.useState('light');
+    const [studioMode, setStudioMode] = React.useState('design');
+    const [lastPlacementNotice, setLastPlacementNotice] = React.useState(null);
     const [blockDiagnostics, setBlockDiagnostics] = React.useState([]);
     const [uiBlocksPresent, setUIBlocksPresent] = React.useState(false);
     const astRef = React.useRef(ast);
     const hadUIBlocksRef = React.useRef(false);
+    const suppressBlockRefreshUntilRef = React.useRef(0);
 
     React.useEffect(() => {
         astRef.current = ast;
         try { window.localStorage.setItem(key, JSON.stringify(ast)); } catch (error) { /* storage may be disabled */ }
     }, [ast, key]);
+
+    const setDeviceId = React.useCallback(nextId => {
+        const resolved = getSimulatorDevice(nextId).id;
+        setDeviceIdState(resolved);
+        try { window.localStorage.setItem(deviceStorageKey, resolved); } catch (error) { /* storage may be disabled */ }
+    }, []);
 
     React.useEffect(() => {
         try {
@@ -133,10 +164,14 @@ export const UIProjectProvider = ({children, projectId, vm}) => {
 
     const setAst = React.useCallback(update => {
         const next = typeof update === 'function' ? update(astRef.current) : update;
+        if (!next || next === astRef.current) return;
         astRef.current = next;
         setAstState(next);
         try {
+            suppressBlockRefreshUntilRef.current = Date.now() + 260;
             syncAstToBlocks(vm, next);
+            setUIBlocksPresent(true);
+            hadUIBlocksRef.current = true;
         } catch (error) {
             setBlockDiagnostics(previous => [...previous, {
                 severity: 'error',
@@ -149,8 +184,10 @@ export const UIProjectProvider = ({children, projectId, vm}) => {
     React.useEffect(() => {
         let timer = null;
         const refreshFromBlocks = () => {
+            if (Date.now() < suppressBlockRefreshUntilRef.current) return;
             if (timer) clearTimeout(timer);
             timer = setTimeout(() => {
+                if (Date.now() < suppressBlockRefreshUntilRef.current) return;
                 const result = uiAstFromScratchProject(snapshotVM(vm));
                 setBlockDiagnostics(result.diagnostics);
                 if (result.ast) {
@@ -179,7 +216,33 @@ export const UIProjectProvider = ({children, projectId, vm}) => {
         };
     }, [vm, key]);
 
-    const value = React.useMemo(() => ({ast, setAst, blockDiagnostics, uiBlocksPresent}), [ast, setAst, blockDiagnostics, uiBlocksPresent]);
+    const value = React.useMemo(() => ({
+        ast,
+        setAst,
+        selectedId,
+        setSelectedId,
+        deviceId,
+        setDeviceId,
+        appearance,
+        setAppearance,
+        studioMode,
+        setStudioMode,
+        lastPlacementNotice,
+        setLastPlacementNotice,
+        blockDiagnostics,
+        uiBlocksPresent
+    }), [
+        ast,
+        setAst,
+        selectedId,
+        deviceId,
+        setDeviceId,
+        appearance,
+        studioMode,
+        lastPlacementNotice,
+        blockDiagnostics,
+        uiBlocksPresent
+    ]);
     return <UIProjectContext.Provider value={value}>{children}</UIProjectContext.Provider>;
 };
 

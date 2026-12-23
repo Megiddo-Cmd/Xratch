@@ -5,9 +5,10 @@ const BLOCKS_TAB_INDEX = 0;
 const COSTUMES_TAB_INDEX = 1;
 const SOUNDS_TAB_INDEX = 2;
 const UI_DESIGNER_TAB_INDEX = 3;
-const IOS_PREVIEW_TAB_INDEX = 4;
-const SWIFT_TAB_INDEX = 5;
-const XCODE_EXPORT_TAB_INDEX = 6;
+// Preview is now merged with UI Designer in the Stage slot; keep alias for compatibility.
+const IOS_PREVIEW_TAB_INDEX = UI_DESIGNER_TAB_INDEX;
+const SWIFT_TAB_INDEX = 4;
+const XCODE_EXPORT_TAB_INDEX = 5;
 
 const initialState = {
     activeTabIndex: BLOCKS_TAB_INDEX

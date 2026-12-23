@@ -12,7 +12,7 @@ import VM from 'scratch-vm';
 import Blocks from '../../containers/blocks.jsx';
 import SwiftCodeTab from '../../containers/swift-code-tab.jsx';
 import UIDesignerTab from '../../containers/ui-designer-tab.jsx';
-import IOSPreviewTab from '../../containers/ios-preview-tab.jsx';
+import UIStageStudio from '../../containers/ui-stage-studio.jsx';
 import XcodeExportTab from '../../containers/xcode-export-tab.jsx';
 import {UIProjectProvider} from '../../lib/ui-project-context.jsx';
 import CostumeTab from '../../containers/costume-tab.jsx';
@@ -332,9 +332,9 @@ const GUIComponent = props => {
                     onToggleLoginOpen={onToggleLoginOpen}
                 />
                 <Box className={styles.bodyWrapper}>
+                    <UIProjectProvider key={`ui-project-${projectId || 'local'}`} projectId={projectId} vm={vm}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
-                            <UIProjectProvider key={`ui-project-${projectId || 'local'}`} projectId={projectId} vm={vm}>
                             <Tabs
                                 forceRenderTabPanel
                                 className={tabClassNames.tabs}
@@ -392,7 +392,6 @@ const GUIComponent = props => {
                                         />
                                     </Tab>
                                     <Tab className={tabClassNames.tab}>{'UI Designer'}</Tab>
-                                    <Tab className={tabClassNames.tab}>{'iOS Preview'}</Tab>
                                     <Tab className={tabClassNames.tab}>{'Swift'}</Tab>
                                     <Tab className={tabClassNames.tab}>{'Xcode Export'}</Tab>
                                 </TabList>
@@ -441,29 +440,19 @@ const GUIComponent = props => {
                                     <UIDesignerTab />
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
-                                    <IOSPreviewTab />
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
                                     <SwiftCodeTab vm={vm} />
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <XcodeExportTab />
                                 </TabPanel>
                             </Tabs>
-                            </UIProjectProvider>
                             {backpackVisible ? (
                                 <Backpack host={backpackHost} />
                             ) : null}
                         </Box>
 
                         <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}>
-                            <StageWrapper
-                                isFullScreen={isFullScreen}
-                                isRendererSupported={isRendererSupported()}
-                                isRtl={isRtl}
-                                stageSize={stageSize}
-                                vm={vm}
-                            />
+                            <UIStageStudio />
                             <Box className={styles.targetWrapper}>
                                 <TargetPane
                                     stageSize={stageSize}
@@ -472,6 +461,7 @@ const GUIComponent = props => {
                             </Box>
                         </Box>
                     </Box>
+                    </UIProjectProvider>
                 </Box>
                 <DragLayer />
             </Box>

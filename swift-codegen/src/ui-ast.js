@@ -3,12 +3,41 @@ const COMPONENTS = new Set([
     'List', 'ScrollView', 'NavigationStack', 'TabView', 'Spacer', 'Divider'
 ]);
 
+export const componentTypes = [...COMPONENTS];
+export const containerTypes = new Set(['VStack', 'HStack', 'ZStack', 'List', 'ScrollView', 'NavigationStack', 'TabView']);
+
 const makeNode = (type, props = {}, children = [], id = `ui-${Math.random().toString(36).slice(2, 10)}`) => ({
     id,
     type,
     props,
     children
 });
+
+export const defaultPropsFor = type => {
+    const map = {
+        VStack: {spacing: 12, alignment: 'center'},
+        HStack: {spacing: 12},
+        ZStack: {},
+        Text: {text: 'Text', fontSize: 17, weight: 'regular', alignment: 'leading'},
+        Button: {title: 'Button', style: 'prominent'},
+        Image: {systemName: 'star'},
+        TextField: {placeholder: 'Enter text', label: ''},
+        Toggle: {title: 'Toggle', isOn: true},
+        Slider: {minimum: 0, maximum: 100, value: 50},
+        List: {},
+        ScrollView: {},
+        NavigationStack: {title: 'Screen'},
+        TabView: {tabTitle: 'Tab'},
+        Spacer: {minLength: 8},
+        Divider: {}
+    };
+    return map[type] ? {...map[type]} : {};
+};
+
+export const createUINode = (type, propOverrides = {}, children = []) => {
+    if (!COMPONENTS.has(type)) return null;
+    return makeNode(type, {...defaultPropsFor(type), ...propOverrides}, containerTypes.has(type) ? children : []);
+};
 
 export const createDefaultUIAst = () => makeNode('NavigationStack', {title: 'Home'}, [
     makeNode('VStack', {spacing: 16, alignment: 'center'}, [
@@ -20,10 +49,191 @@ export const createDefaultUIAst = () => makeNode('NavigationStack', {title: 'Hom
     ])
 ]);
 
-export const componentTypes = [...COMPONENTS];
-export const containerTypes = new Set(['VStack', 'HStack', 'ZStack', 'List', 'ScrollView', 'NavigationStack', 'TabView']);
-
 const isPlainObject = value => value && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * SwiftUI syntax-aware containment rule checker.
+ * Returns {allowed: boolean, warning?: string, reason?: string}.
+ */
+export const canAcceptChild = (parentType, childType) => {
+    if (!COMPONENTS.has(parentType)) {
+        return {allowed: false, reason: `지원하지 않는 부모 요소입니다: ${String(parentType)}`};
+    }
+    if (!COMPONENTS.has(childType)) {
+        return {allowed: false, reason: `지원하지 않는 컴포넌트입니다: ${String(childType)}`};
+    }
+    if (!containerTypes.has(parentType)) {
+        return {allowed: false, reason: `${parentType} 요소는 내부에 하위 요소를 담을 수 없습니다.`};
+    }
+    if (parentType === 'NavigationStack' && childType === 'NavigationStack') {
+        return {allowed: false, reason: 'SwiftUI 문법상 NavigationStack 안에 NavigationStack을 중첩할 수 없습니다.'};
+    }
+    if (parentType === 'TabView' && childType === 'TabView') {
+        return {allowed: false, reason: 'TabView 안에 TabView를 직접 중첩할 수 없습니다.'};
+    }
+    if (parentType === 'TabView' && (childType === 'Spacer' || childType === 'Divider')) {
+        return {
+            allowed: false,
+            reason: `TabView 최상위 탭으로 ${childType}를 배치할 수 없습니다. VStack 같은 컨테이너를 먼저 넣으세요.`
+        };
+    }
+    if (parentType === 'ZStack' && childType === 'Spacer') {
+        return {
+            allowed: true,
+            warning: 'ZStack 내부의 Spacer는 겹침 레이아웃에서 의도대로 동작하지 않을 수 있습니다.'
+        };
+    }
+    return {allowed: true};
+};
+
+export const findNodeById = (node, id) => {
+    if (!node || !id) return null;
+    if (node.id === id) return node;
+    for (const child of node.children || []) {
+        const found = findNodeById(child, id);
+        if (found) return found;
+    }
+    return null;
+};
+
+export const findParentAndIndex = (root, targetId, parent = null) => {
+    if (!root || !targetId) return null;
+    const children = root.children || [];
+    const index = children.findIndex(child => child.id === targetId);
+    if (index >= 0) return {parent: root, index, node: children[index]};
+    for (const child of children) {
+        const found = findParentAndIndex(child, targetId, root);
+        if (found) return found;
+    }
+    return parent === null && root.id === targetId ? {parent: null, index: -1, node: root} : null;
+};
+
+export const isDescendant = (root, ancestorId, candidateId) => {
+    if (!ancestorId || !candidateId) return false;
+    const ancestor = findNodeById(root, ancestorId);
+    if (!ancestor) return false;
+    return Boolean(findNodeById(ancestor, candidateId));
+};
+
+export const updateNodeProps = (node, id, patch) => {
+    if (!node) return node;
+    if (node.id === id) return {...node, props: {...node.props, ...patch}};
+    return {...node, children: (node.children || []).map(child => updateNodeProps(child, id, patch))};
+};
+
+export const removeNodeById = (node, id) => {
+    if (!node || node.id === id) return node;
+    return {
+        ...node,
+        children: (node.children || [])
+            .filter(child => child.id !== id)
+            .map(child => removeNodeById(child, id))
+    };
+};
+
+const addChildAt = (node, parentId, child, index) => {
+    if (node.id === parentId) {
+        const nextChildren = [...(node.children || [])];
+        const insertIndex = index === undefined ? nextChildren.length : Math.max(0, Math.min(nextChildren.length, index));
+        nextChildren.splice(insertIndex, 0, child);
+        return {...node, children: nextChildren};
+    }
+    return {...node, children: (node.children || []).map(item => addChildAt(item, parentId, child, index))};
+};
+
+export const moveSibling = (node, id, direction) => {
+    const children = [...(node.children || [])];
+    const index = children.findIndex(child => child.id === id);
+    if (index >= 0) {
+        const nextIndex = index + direction;
+        if (nextIndex < 0 || nextIndex >= children.length) return node;
+        [children[index], children[nextIndex]] = [children[nextIndex], children[index]];
+        return {...node, children};
+    }
+    return {...node, children: children.map(child => moveSibling(child, id, direction))};
+};
+
+/**
+ * Insert a new node relative to targetId ('before' | 'after' | 'inside').
+ */
+export const insertNodeRelative = (ast, targetId, position, newNode) => {
+    if (!ast || !newNode || !COMPONENTS.has(newNode.type)) {
+        return {ast, inserted: false, error: '유효하지 않은 컴포넌트입니다.'};
+    }
+    const targetInfo = findParentAndIndex(ast, targetId);
+    if (!targetInfo) {
+        return {ast, inserted: false, error: '배치할 대상 요소를 찾을 수 없습니다.'};
+    }
+    let parent;
+    let index;
+    if (position === 'inside' || !targetInfo.parent) {
+        parent = targetInfo.node;
+        index = (parent.children || []).length;
+    } else {
+        parent = targetInfo.parent;
+        index = position === 'before' ? targetInfo.index : targetInfo.index + 1;
+    }
+    const check = canAcceptChild(parent.type, newNode.type);
+    if (!check.allowed) {
+        return {ast, inserted: false, error: check.reason};
+    }
+    return {
+        ast: addChildAt(ast, parent.id, newNode, index),
+        inserted: true,
+        parentId: parent.id,
+        warning: check.warning
+    };
+};
+
+/**
+ * Move an existing node relative to targetId ('before' | 'after' | 'inside').
+ */
+export const moveNodeRelative = (ast, sourceId, targetId, position) => {
+    if (!ast || !sourceId || !targetId) {
+        return {ast, moved: false, error: '이동할 요소 또는 대상이 지정되지 않았습니다.'};
+    }
+    if (sourceId === ast.id) {
+        return {ast, moved: false, error: '루트 컨테이너는 이동할 수 없습니다.'};
+    }
+    if (sourceId === targetId) {
+        return {ast, moved: false, error: '자기 자신 위치로는 이동할 수 없습니다.'};
+    }
+    if (isDescendant(ast, sourceId, targetId)) {
+        return {ast, moved: false, error: '상위 컨테이너를 자기 하위 요소 안으로 이동할 수 없습니다.'};
+    }
+    const sourceInfo = findParentAndIndex(ast, sourceId);
+    const targetInfo = findParentAndIndex(ast, targetId);
+    if (!sourceInfo || !targetInfo) {
+        return {ast, moved: false, error: '이동할 요소 또는 대상 요소를 찾을 수 없습니다.'};
+    }
+
+    let parent;
+    let rawIndex;
+    if (position === 'inside' || !targetInfo.parent) {
+        parent = targetInfo.node;
+        rawIndex = (parent.children || []).length;
+    } else {
+        parent = targetInfo.parent;
+        rawIndex = position === 'before' ? targetInfo.index : targetInfo.index + 1;
+    }
+
+    const check = canAcceptChild(parent.type, sourceInfo.node.type);
+    if (!check.allowed) {
+        return {ast, moved: false, error: check.reason};
+    }
+
+    const adjustedIndex = sourceInfo.parent?.id === parent.id && sourceInfo.index < rawIndex
+        ? rawIndex - 1
+        : rawIndex;
+
+    const withoutSource = removeNodeById(ast, sourceId);
+    return {
+        ast: addChildAt(withoutSource, parent.id, sourceInfo.node, adjustedIndex),
+        moved: true,
+        parentId: parent.id,
+        warning: check.warning
+    };
+};
 
 export const normalizeUIAst = input => {
     const node = isPlainObject(input) ? input : createDefaultUIAst();
@@ -48,7 +258,7 @@ export const validateUIAst = ast => {
     const diagnostics = [];
     const seen = new Set();
     const active = new Set();
-    const walk = (node, path = 'root') => {
+    const walk = (node, path = 'root', parentType = null) => {
         if (!isPlainObject(node)) {
             diagnostics.push({severity: 'error', path, message: 'Component must be an object.'});
             return;
@@ -60,6 +270,14 @@ export const validateUIAst = ast => {
         if (!COMPONENTS.has(node.type)) {
             diagnostics.push({severity: 'error', path, message: `Unsupported UI component: ${String(node.type)}.`});
             return;
+        }
+        if (parentType) {
+            const rule = canAcceptChild(parentType, node.type);
+            if (!rule.allowed) {
+                diagnostics.push({severity: 'error', path, message: rule.reason});
+            } else if (rule.warning) {
+                diagnostics.push({severity: 'warning', path, message: rule.warning});
+            }
         }
         if (typeof node.id !== 'string' || !node.id) {
             diagnostics.push({severity: 'error', path, message: 'Component id is required.'});
@@ -75,7 +293,7 @@ export const validateUIAst = ast => {
             diagnostics.push({severity: 'error', path, message: 'Component children must be an array.'});
         }
         active.add(node);
-        (Array.isArray(node.children) ? node.children : []).forEach((child, index) => walk(child, `${path}.children[${index}]`));
+        (Array.isArray(node.children) ? node.children : []).forEach((child, index) => walk(child, `${path}.children[${index}]`, node.type));
         active.delete(node);
     };
     walk(ast);

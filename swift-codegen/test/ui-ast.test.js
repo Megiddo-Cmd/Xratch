@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDefaultUIAst, uiAstFromScratchProject, validateUIAst} from '../src/ui-ast.js';
+import {
+    canAcceptChild,
+    createDefaultUIAst,
+    createUINode,
+    insertNodeRelative,
+    moveNodeRelative,
+    uiAstFromScratchProject,
+    validateUIAst
+} from '../src/ui-ast.js';
 import {generateSwiftFromUIAst, validateSwiftSource} from '../src/ui-codegen.js';
 import {buildXcodeProjectFiles, createXcodeProjectZip} from '../src/xcode-export.js';
 import JSZip from '@turbowarp/jszip';
@@ -50,6 +58,46 @@ test('VM-shaped Blockly fields preserve designer properties and stable component
     assert.equal(result.ast.children[0].props.weight, 'bold');
     assert.equal(result.ast.children[0].props.text, 'Hello');
     assert.deepEqual(result.diagnostics, []);
+});
+
+test('SwiftUI syntax rules block invalid nesting and warn on discouraged combinations', () => {
+    assert.equal(canAcceptChild('Text', 'Button').allowed, false);
+    assert.equal(canAcceptChild('NavigationStack', 'NavigationStack').allowed, false);
+    assert.equal(canAcceptChild('TabView', 'Spacer').allowed, false);
+    assert.equal(canAcceptChild('TabView', 'TabView').allowed, false);
+    const zSpacer = canAcceptChild('ZStack', 'Spacer');
+    assert.equal(zSpacer.allowed, true);
+    assert.ok(zSpacer.warning);
+    assert.equal(canAcceptChild('VStack', 'Button').allowed, true);
+});
+
+test('insertNodeRelative and moveNodeRelative snap elements and keep valid SwiftUI code', () => {
+    const ast = createDefaultUIAst();
+    const vstack = ast.children[0];
+    const firstText = vstack.children[0];
+    const newButton = createUINode('Button', {title: 'Snapped'});
+
+    const inserted = insertNodeRelative(ast, firstText.id, 'before', newButton);
+    assert.equal(inserted.inserted, true);
+    assert.equal(inserted.ast.children[0].children[0].id, newButton.id);
+
+    const moved = moveNodeRelative(inserted.ast, newButton.id, vstack.id, 'inside');
+    assert.equal(moved.moved, true);
+    const updatedChildren = moved.ast.children[0].children;
+    assert.equal(updatedChildren[updatedChildren.length - 1].id, newButton.id);
+
+    // Prevent invalid self/descendant cycle drop
+    const cyclic = moveNodeRelative(moved.ast, vstack.id, newButton.id, 'before');
+    assert.equal(cyclic.moved, false);
+
+    // Prevent NavigationStack inside NavigationStack
+    const badNav = insertNodeRelative(moved.ast, moved.ast.id, 'inside', createUINode('NavigationStack'));
+    assert.equal(badNav.inserted, false);
+
+    const swift = generateSwiftFromUIAst(moved.ast);
+    assert.deepEqual(swift.diagnostics, []);
+    assert.match(swift.code, /Button\("Snapped"\)/);
+    assert.deepEqual(validateSwiftSource(swift.code), []);
 });
 
 test('AST validator detects unsupported nodes, duplicate ids, and cycles', () => {
