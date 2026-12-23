@@ -1801,18 +1801,28 @@ $fade-out-distance: 15px;
     box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
 }
 
-/* Glassmorphic Blockly blocks & floating studio animations */
+/* Glassmorphic Blockly blocks (glow reserved strictly for running blocks) */
 :global(.blocklyDraggable .blocklyPath) {
-    filter: drop-shadow(0 6px 14px rgba(14, 4, 38, 0.52));
-    stroke: rgba(235, 215, 255, 0.34) !important;
-    stroke-width: 1.1px !important;
-    fill-opacity: 0.88 !important;
+    filter: none;
+    stroke: rgba(235, 215, 255, 0.24) !important;
+    stroke-width: 1px !important;
+    fill-opacity: 0.9 !important;
 }
 
 :global(.blocklySelected .blocklyPath) {
+    stroke: rgba(235, 215, 255, 0.36) !important;
+    stroke-width: 1.2px !important;
+    filter: none !important;
+}
+
+/* Execution glow (applied only when a block/stack is running) */
+:global(.blocklyPath[filter*="stackGlow"]),
+:global(.blocklyStackGlow .blocklyPath),
+:global(.blocklyHighlighted .blocklyPath),
+:global(.blocklyActive .blocklyPath) {
     stroke: #e879f9 !important;
     stroke-width: 2px !important;
-    filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.72));
+    filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.8)) !important;
 }
 
 :global(.blocklyText) {

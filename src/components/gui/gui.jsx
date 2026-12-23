@@ -233,9 +233,6 @@ const XratchStudioWorkspace = ({
                             />
                         </button>
                     </Box>
-                    <Box className={styles.watermark}>
-                        <Watermark />
-                    </Box>
                 </React.Fragment>
             ) : null}
             {backpackVisible ? (
