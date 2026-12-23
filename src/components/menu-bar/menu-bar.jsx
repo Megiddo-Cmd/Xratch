@@ -97,6 +97,7 @@ import ninetiesLogo from './nineties_logo.svg';
 import catLogo from './cat_logo.svg';
 import prehistoricLogo from './prehistoric-logo.svg';
 import oldtimeyLogo from './oldtimey-logo.svg';
+import xratchLogo from './xratch-logo.svg';
 
 import sharedMessages from '../../lib/shared-messages';
 
@@ -480,6 +481,18 @@ class MenuBar extends React.Component {
             >
                 <div className={styles.mainMenu}>
                     <div className={styles.fileGroup}>
+                        <div
+                            className={classNames(styles.menuBarItem, styles.hoverable)}
+                            onClick={this.props.onClickLogo}
+                        >
+                            <img
+                                alt={APP_NAME}
+                                className={styles.scratchLogo}
+                                draggable={false}
+                                id="logo_img"
+                                src={this.props.logo || xratchLogo}
+                            />
+                        </div>
                         {this.props.errors.length > 0 && <div>
                             <MenuLabel
                                 open={this.props.errorsMenuOpen}

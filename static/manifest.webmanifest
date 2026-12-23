@@ -1,8 +1,14 @@
 {
   "short_name": "Xratch",
   "name": "Xratch IDE",
-  "description": "A visual Swift and SwiftUI IDE powered by Scratch-style blocks.",
+  "description": "Visual SwiftUI code generation and Xcode project ZIP export IDE (no native build or signing).",
   "icons": [
+    {
+      "src": "xratch-logo.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
     {
       "src": "images/192.png",
       "type": "image/png",
@@ -15,7 +21,7 @@
     }
   ],
   "start_url": "editor",
-  "background_color": "#333333",
+  "background_color": "#120c24",
   "display": "standalone",
-  "theme_color": "#7657E8"
+  "theme_color": "#5a00ff"
 }

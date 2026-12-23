@@ -63,7 +63,14 @@ const makeProjectFile = ({appName, bundleIdentifier, deploymentTarget}) => {
     return {appSwift, pbxproj, refs, buildFiles};
 };
 
-export const buildXcodeProjectFiles = ({ast, appName = 'XratchApp', bundleIdentifier, deploymentTarget = '17.0', blockDiagnostics = []} = {}) => {
+export const buildXcodeProjectFiles = ({
+    ast,
+    appName = 'XratchApp',
+    bundleIdentifier,
+    deploymentTarget = '18.0',
+    projectType = 'ios-app',
+    blockDiagnostics = []
+} = {}) => {
     const name = safeName(appName);
     const bundle = bundleIdentifier || `com.example.${name.toLowerCase()}`;
     const uiDiagnostics = validateUIAst(ast);
@@ -83,6 +90,13 @@ export const buildXcodeProjectFiles = ({ast, appName = 'XratchApp', bundleIdenti
     if (usesNavigationStack && Number.isFinite(targetVersion) && targetVersion < 16) {
         availabilityDiagnostics.push({severity: 'error', path: 'deploymentTarget', message: 'NavigationStack requires iOS 16.0 or later; raise the deployment target before exporting.'});
     }
+    if (Number.isFinite(targetVersion) && (targetVersion < 18 || targetVersion > 26)) {
+        availabilityDiagnostics.push({
+            severity: 'warning',
+            path: 'deploymentTarget',
+            message: `Configured deployment target (${deploymentTarget}) is outside the recommended 18.0–26.0 range.`
+        });
+    }
     const project = makeProjectFile({appName: name, bundleIdentifier: bundle, deploymentTarget});
     const infoPlist = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n<key>CFBundleDisplayName</key><string>${plistEscape(name)}</string>\n<key>CFBundleIdentifier</key><string>${plistEscape(bundle)}</string>\n<key>CFBundleName</key><string>${plistEscape(name)}</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n<key>UILaunchScreen</key><dict/>\n<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>\n<key>LSRequiresIPhoneOS</key><true/>\n</dict></plist>\n`;
     const files = {
@@ -92,10 +106,10 @@ export const buildXcodeProjectFiles = ({ast, appName = 'XratchApp', bundleIdenti
         [`${name}/Assets.xcassets/Contents.json`]: JSON.stringify({info: {author: 'xcode', version: 1}}, null, 2),
         [`${name}/Assets.xcassets/AppIcon.appiconset/Contents.json`]: JSON.stringify({images: [], info: {author: 'xcode', version: 1}}, null, 2),
         [`${name}.xcodeproj/project.pbxproj`]: project.pbxproj,
-        [`${name}/README.md`]: `# ${name}\n\nOpen ${name}.xcodeproj in Xcode on macOS. This archive contains a native Swift/SwiftUI project; HTML/CSS is used only by Xratch's design preview. The preview is an approximation and is not pixel-identical to SwiftUI.\n\nNo compilation, signing, IPA generation, installation, or deployment was performed by Xratch. Configure any signing identity in Xcode if needed.\n\nBundle identifier: ${bundle}\nMinimum iOS deployment target: ${deploymentTarget}\nSupported device families: iPhone and iPad\n`
+        [`${name}/README.md`]: `# ${name}\n\nOpen ${name}.xcodeproj in Xcode on macOS. This archive contains a native Swift/SwiftUI project; HTML/CSS is used only by Xratch's design preview. The preview is an approximation and is not pixel-identical to SwiftUI.\n\nNo compilation, signing, IPA generation, installation, or deployment was performed by Xratch. Configure any signing identity in Xcode if needed.\n\nProject type: ${projectType}\nBundle identifier: ${bundle}\nMinimum deployment target: ${deploymentTarget}\nSupported device families: iPhone and iPad\n`
     };
     const validation = validateXcodeProjectFiles(files, {bundleIdentifier: bundle, deploymentTarget});
-    return {files, diagnostics: [...blockDiagnostics, ...availabilityDiagnostics, ...uiDiagnostics, ...generated.diagnostics, ...validation], projectName: name};
+    return {files, diagnostics: [...blockDiagnostics, ...availabilityDiagnostics, ...uiDiagnostics, ...generated.diagnostics, ...validation], projectName: name, projectType};
 };
 
 export const validateXcodeProjectFiles = (files, {bundleIdentifier, deploymentTarget} = {}) => {

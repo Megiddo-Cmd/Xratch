@@ -28,9 +28,20 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
     font-weight: bold;
-    background-color: $menu-bar-background;
-    background-image: $menu-bar-background-image;
-    color: $menu-bar-foreground;
+    background: linear-gradient(
+        105deg,
+        rgba(56, 20, 128, 0.78) 0%,
+        rgba(90, 0, 255, 0.56) 52%,
+        rgba(145, 24, 212, 0.62) 100%
+    );
+    border-bottom: 1px solid rgba(224, 198, 255, 0.3);
+    box-shadow:
+        0 8px 28px rgba(8, 2, 24, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(191, 0, 255, 0.28);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    color: #f8f5ff;
 }
 
 .main-menu {

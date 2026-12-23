@@ -12,6 +12,13 @@ import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
 import styles from './settings-modal.css';
 import helpIcon from './help-icon.svg';
 import {APP_NAME} from '../../lib/brand.js';
+import {
+    XCODE_MIN_VERSIONS,
+    XCODE_PROJECT_TYPES,
+    loadXcodeSettings,
+    saveXcodeSettings,
+    subscribeXcodeSettings
+} from '../../lib/xcode-settings.js';
 
 
 const BufferedInput = BufferedInputHOC(Input);
@@ -421,6 +428,50 @@ Header.propTypes = {
     children: PropTypes.node
 };
 
+const XcodeProjectSettings = () => {
+    const [settings, setSettings] = React.useState(() => loadXcodeSettings());
+    React.useEffect(() => subscribeXcodeSettings(next => setSettings(next)), []);
+    const update = patch => {
+        const next = saveXcodeSettings({...settings, ...patch});
+        setSettings(next);
+    };
+    return (
+        <div className={styles.setting}>
+            <div className={styles.label}>
+                <strong>{'Xcode 프로젝트 타입'}</strong>
+            </div>
+            <div style={{marginTop: '0.4rem', display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center'}}>
+                <select
+                    aria-label="Xcode project type"
+                    value={settings.projectType}
+                    onChange={event => update({projectType: event.target.value})}
+                    style={{padding: '0.35rem 0.5rem', borderRadius: '4px', border: '1px solid #ccc'}}
+                >
+                    {XCODE_PROJECT_TYPES.map(item => (
+                        <option key={item.id} value={item.id}>{item.label}</option>
+                    ))}
+                </select>
+                <label style={{display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem'}}>
+                    {'최소 OS 버전'}
+                    <select
+                        aria-label="Minimum deployment target"
+                        value={settings.deploymentTarget}
+                        onChange={event => update({deploymentTarget: event.target.value})}
+                        style={{padding: '0.35rem 0.5rem', borderRadius: '4px', border: '1px solid #ccc'}}
+                    >
+                        {XCODE_MIN_VERSIONS.map(version => (
+                            <option key={version} value={version}>{version}</option>
+                        ))}
+                    </select>
+                </label>
+            </div>
+            <div className={styles.detail}>
+                {'Xratch는 SwiftUI 코드 생성 및 .xcodeproj ZIP 내보내기만 수행하며, 네이티브 빌드·서명·IPA 생성은 하지 않습니다. 설정값은 Xcode Export 탭과 실시간 동기화됩니다.'}
+            </div>
+        </div>
+    );
+};
+
 const SettingsModalComponent = props => (
     <Modal
         className={styles.modalContent}
@@ -429,6 +480,10 @@ const SettingsModalComponent = props => (
         id="settingsModal"
     >
         <Box className={styles.body}>
+            <Header>
+                {'Xcode 프로젝트 설정'}
+            </Header>
+            <XcodeProjectSettings />
             <Header>
                 <FormattedMessage
                     defaultMessage="Featured"

@@ -1611,3 +1611,192 @@ $fade-out-distance: 15px;
     line-height: 1.48;
     white-space: pre;
 }
+
+/* =====================================================================
+   Xratch Cosmic Purple Glassmorphism Theme (ReactBits GlassSurface style)
+   ===================================================================== */
+.page-wrapper {
+    background:
+        radial-gradient(60% 50% at 10% 8%, rgba(124, 58, 237, 0.36) 0%, transparent 65%),
+        radial-gradient(50% 45% at 92% 14%, rgba(191, 0, 255, 0.28) 0%, transparent 62%),
+        radial-gradient(55% 45% at 50% 96%, rgba(90, 0, 255, 0.26) 0%, transparent 65%),
+        linear-gradient(155deg, #0b0718 0%, #150c2e 45%, #1d103d 75%, #0c071b 100%);
+    color: #f3eeff;
+}
+
+.body-wrapper {
+    background: transparent;
+}
+
+.tab-list {
+    gap: 0.25rem;
+    padding-left: 0.4rem;
+    color: #e6dcff;
+}
+
+.tab {
+    border: 1px solid rgba(210, 180, 255, 0.22);
+    border-bottom: 0;
+    background: rgba(45, 24, 92, 0.46);
+    color: #c9b9f0;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.tab:hover {
+    background: rgba(90, 42, 180, 0.56);
+    color: #ffffff;
+}
+
+.tab.is-selected {
+    background: linear-gradient(160deg, rgba(124, 58, 237, 0.72), rgba(74, 29, 150, 0.78));
+    border-color: rgba(226, 204, 255, 0.42);
+    color: #ffffff;
+    box-shadow:
+        0 -4px 18px rgba(124, 58, 237, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.swift-panel,
+.ui-designer,
+.ios-preview-panel,
+.xcode-export-panel {
+    background: linear-gradient(145deg, rgba(35, 19, 76, 0.62), rgba(18, 11, 42, 0.72));
+    color: #f3eeff;
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    border-top: 1px solid rgba(214, 186, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ui-panel-header span,
+.ui-hint,
+.ui-approx-note,
+.preview-footnote {
+    color: #c7b8eb;
+}
+
+.ui-hierarchy,
+.ui-property-panel,
+.export-checklist,
+.cinder-tree-root,
+.cinder-root-drop-zone {
+    background: rgba(28, 15, 62, 0.56);
+    border: 1px solid rgba(210, 180, 255, 0.22);
+    color: #f2edff;
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    box-shadow:
+        0 10px 28px rgba(6, 2, 18, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.cinder-palette-card,
+.cinder-leaf-card,
+.studio-palette-chip {
+    background: rgba(62, 34, 128, 0.52);
+    border: 1px solid rgba(216, 190, 255, 0.28);
+    color: #f4eeff;
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    box-shadow:
+        0 4px 14px rgba(10, 4, 28, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cinder-palette-card:hover,
+.studio-palette-chip:hover {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.85), rgba(191, 0, 255, 0.65));
+    border-color: rgba(240, 224, 255, 0.55);
+    color: #ffffff;
+}
+
+.cinder-container-card {
+    background: rgba(84, 42, 168, 0.28);
+    border-color: rgba(192, 152, 255, 0.45);
+}
+
+.cinder-inline-input,
+.ui-field input:not([type="checkbox"]),
+.ui-field select,
+.export-settings input,
+.export-settings select,
+.ui-stage-controls select,
+.ui-stage-controls button,
+.ui-panel-header button,
+.ui-toolbar button {
+    background: rgba(20, 11, 46, 0.68);
+    border: 1px solid rgba(206, 174, 255, 0.28);
+    color: #f4eeff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.ui-field,
+.export-settings label,
+.preview-controls label {
+    color: #d6c8f7;
+}
+
+.ui-notice {
+    background: rgba(102, 48, 214, 0.26);
+    border-left-color: #c084fc;
+    color: #ede4ff;
+}
+
+.ui-stage-studio {
+    background: transparent;
+    border: 0;
+    color: #f3eeff;
+}
+
+.ui-stage-footer {
+    color: #cbbbef;
+}
+
+.studio-mode-toggle {
+    background: rgba(20, 11, 46, 0.66);
+    border-color: rgba(206, 174, 255, 0.28);
+}
+
+.studio-mode-toggle button {
+    color: #cfc0f2;
+}
+
+.target-wrapper {
+    border-radius: 0.85rem;
+    overflow: hidden;
+    background: rgba(26, 14, 58, 0.52);
+    border: 1px solid rgba(210, 180, 255, 0.22);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+        0 10px 28px rgba(6, 2, 18, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Blend Blockly workspace & toolbox into the cosmic purple glass aesthetic */
+:global(.blocklyMainBackground) {
+    fill: #130b29 !important;
+}
+
+:global(.blocklyToolboxDiv) {
+    background: rgba(24, 13, 54, 0.78) !important;
+    border-right: 1px solid rgba(206, 174, 255, 0.22) !important;
+    color: #f3eeff !important;
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+:global(.blocklyFlyoutBackground) {
+    fill: rgba(28, 15, 62, 0.84) !important;
+}
+
+:global(.scratchCategoryMenuItemLabel) {
+    color: #e9ddff !important;
+}
+
+:global(.scratchCategoryItemBubble) {
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
+}

@@ -14,6 +14,7 @@ import {
 } from '../../swift-codegen/src/ui-ast.js';
 import {generateSwiftFromUIAst} from '../../swift-codegen/src/ui-codegen.js';
 import {getSimulatorDevice, SIMULATOR_DEVICES, useUIProject} from '../lib/ui-project-context.jsx';
+import GlassSurface from '../components/glass-surface/glass-surface.jsx';
 import styles from '../components/gui/gui.css';
 
 const DRAG_MIME_COMPONENT = 'application/x-xratch-component';
@@ -492,7 +493,14 @@ const UIStageStudio = () => {
     const frameWidth = isLandscape ? 'min(100%, 440px)' : (device.kind === 'ipad' ? 'min(100%, 340px)' : 'min(100%, 260px)');
 
     return (
-        <section className={styles.uiStageStudio} aria-label="UI Designer and Simulator Stage">
+        <GlassSurface
+            as="section"
+            blur={20}
+            borderRadius={16}
+            className={styles.uiStageStudio}
+            opacity={0.22}
+            aria-label="UI Designer and Simulator Stage"
+        >
             <header className={styles.uiStageHeader}>
                 <div className={styles.studioModeToggle} role="group" aria-label="Studio mode">
                     <button
@@ -631,7 +639,7 @@ const UIStageStudio = () => {
                     </span>
                 )}
             </footer>
-        </section>
+        </GlassSurface>
     );
 };
 
