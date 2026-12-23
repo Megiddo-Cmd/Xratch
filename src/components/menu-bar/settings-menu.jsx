@@ -1,15 +1,15 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import {FormattedMessage} from 'react-intl';
 
 import LanguageMenu from './language-menu.jsx';
 import MenuBarMenu from './menu-bar-menu.jsx';
-import {MenuSection} from '../menu/menu.jsx';
+import {MenuItem, MenuSection} from '../menu/menu.jsx';
 import MenuLabel from './tw-menu-label.jsx';
-import TWAccentThemeMenu from './tw-theme-accent.jsx';
-import TWGuiThemeMenu from './tw-theme-gui.jsx';
-import TWBlocksThemeMenu from './tw-theme-blocks.jsx';
-import TWDesktopSettings from './tw-desktop-settings.jsx';
+import {
+    loadXratchPreferences,
+    saveXratchPreferences,
+    subscribeXratchPreferences
+} from '../../lib/xratch-preferences.js';
 
 import menuBarStyles from './menu-bar.css';
 import styles from './settings-menu.css';
@@ -17,68 +17,83 @@ import styles from './settings-menu.css';
 import dropdownCaret from './dropdown-caret.svg';
 import settingsIcon from './icon--settings.svg';
 
+/**
+ * Language & Readability menu (replaces legacy theme/block-color/accent settings).
+ * Locked to dark cosmic Apple glass theme.
+ */
 const SettingsMenu = ({
     canChangeLanguage,
-    canChangeTheme,
     isRtl,
-    onClickDesktopSettings,
-    onOpenCustomSettings,
     onRequestClose,
     onRequestOpen,
     settingsMenuOpen
-}) => (
-    <MenuLabel
-        open={settingsMenuOpen}
-        onOpen={onRequestOpen}
-        onClose={onRequestClose}
-    >
-        <img
-            src={settingsIcon}
-            draggable={false}
-            width={20}
-            height={20}
-        />
-        <span className={styles.dropdownLabel}>
-            <FormattedMessage
-                defaultMessage="Settings"
-                description="Settings menu"
-                id="gui.menuBar.settings"
-            />
-        </span>
-        <img
-            src={dropdownCaret}
-            draggable={false}
-            width={8}
-            height={5}
-        />
-        <MenuBarMenu
-            className={menuBarStyles.menuBarMenu}
+}) => {
+    const [prefs, setPrefs] = React.useState(() => loadXratchPreferences());
+    React.useEffect(() => subscribeXratchPreferences(next => setPrefs(next)), []);
+
+    const togglePref = key => {
+        const next = saveXratchPreferences({...prefs, [key]: !prefs[key]});
+        setPrefs(next);
+    };
+
+    return (
+        <MenuLabel
             open={settingsMenuOpen}
-            place={isRtl ? 'left' : 'right'}
+            onOpen={onRequestOpen}
+            onClose={onRequestClose}
         >
-            <MenuSection>
-                {canChangeLanguage && <LanguageMenu onRequestCloseSettings={onRequestClose} />}
-                {canChangeTheme && (
-                    <React.Fragment>
-                        <TWGuiThemeMenu />
-                        <TWBlocksThemeMenu
-                            onOpenCustomSettings={onOpenCustomSettings}
-                        />
-                        <TWAccentThemeMenu />
-                    </React.Fragment>
-                )}
-                {onClickDesktopSettings && <TWDesktopSettings onClick={onClickDesktopSettings} />}
-            </MenuSection>
-        </MenuBarMenu>
-    </MenuLabel>
-);
+            <img
+                src={settingsIcon}
+                draggable={false}
+                width={20}
+                height={20}
+            />
+            <span className={styles.dropdownLabel}>{'언어'}</span>
+            <img
+                src={dropdownCaret}
+                draggable={false}
+                width={8}
+                height={5}
+            />
+            <MenuBarMenu
+                className={`${menuBarStyles.menuBarMenu} ${styles.cosmicAppleMenu}`}
+                open={settingsMenuOpen}
+                place={isRtl ? 'left' : 'right'}
+            >
+                <MenuSection>
+                    {canChangeLanguage ? <LanguageMenu onRequestCloseSettings={onRequestClose} /> : null}
+                </MenuSection>
+                <MenuSection>
+                    <MenuItem onClick={() => togglePref('autoTranslateBlocks')}>
+                        <div className={styles.option}>
+                            <span className={styles.appleToggleDot}>{prefs.autoTranslateBlocks ? '●' : '○'}</span>
+                            <span className={styles.themeLabel}>{'블록명 자동 번역'}</span>
+                            <small className={styles.prefBadge}>{prefs.autoTranslateBlocks ? 'ON' : 'OFF'}</small>
+                        </div>
+                    </MenuItem>
+                    <MenuItem onClick={() => togglePref('readabilityMode')}>
+                        <div className={styles.option}>
+                            <span className={styles.appleToggleDot}>{prefs.readabilityMode ? '●' : '○'}</span>
+                            <span className={styles.themeLabel}>{'가독성 모드'}</span>
+                            <small className={styles.prefBadge}>{prefs.readabilityMode ? 'ON' : 'OFF'}</small>
+                        </div>
+                    </MenuItem>
+                    <MenuItem onClick={() => togglePref('lowGlassMode')}>
+                        <div className={styles.option}>
+                            <span className={styles.appleToggleDot}>{prefs.lowGlassMode ? '●' : '○'}</span>
+                            <span className={styles.themeLabel}>{'글래스 절약 (메모리)'}</span>
+                            <small className={styles.prefBadge}>{prefs.lowGlassMode ? 'ON' : 'OFF'}</small>
+                        </div>
+                    </MenuItem>
+                </MenuSection>
+            </MenuBarMenu>
+        </MenuLabel>
+    );
+};
 
 SettingsMenu.propTypes = {
     canChangeLanguage: PropTypes.bool,
-    canChangeTheme: PropTypes.bool,
     isRtl: PropTypes.bool,
-    onClickDesktopSettings: PropTypes.func,
-    onOpenCustomSettings: PropTypes.func,
     onRequestClose: PropTypes.func,
     onRequestOpen: PropTypes.func,
     settingsMenuOpen: PropTypes.bool

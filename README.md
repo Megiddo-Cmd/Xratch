@@ -1,61 +1,116 @@
 <p align="center">
-  <img src="./docs/xratch-banner.svg" alt="Xratch IDE — Visual SwiftUI Code Generation and Xcode Project Export" width="100%" />
+  <img src="./docs/xratch-banner.svg" alt="Xratch IDE — Visual Swift &amp; SwiftUI Code Generation Studio" width="100%" />
 </p>
 
 <h1 align="center">Xratch IDE</h1>
 
 <p align="center">
-  Scratch/TurboWarp 기반 블록 편집 환경에서 <strong>SwiftUI 코드 생성</strong>과 <strong>Xcode 프로젝트(.xcodeproj) ZIP 내보내기</strong>에 집중한 시각적 IDE입니다.
+  A cosmic dark-glass visual IDE focused strictly on <strong>Swift &amp; SwiftUI code generation</strong> and <strong>Xcode project (<code>.xcodeproj</code>) ZIP export</strong>.
 </p>
 
-## 핵심 범위 (빌드 없이 코드 생성 및 내보내기 전용)
+---
 
-Xratch IDE는 브라우저 내에서 **네이티브 빌드, Swift 컴파일, 코드 서명, IPA 생성, 기기 설치 및 배포를 수행하지 않습니다.**
+## Scope &amp; Non-Goals
 
-- **SwiftUI 코드 생성**: 공통 UI AST와 블록 워크스페이스에서 실시간으로 SwiftUI 소스를 생성합니다.
-- **Xcode 프로젝트 내보내기**: 생성된 SwiftUI 소스와 `project.pbxproj`, `Info.plist`, `Assets.xcassets`가 포함된 `.xcodeproj` ZIP을 내려받습니다.
-- **실제 빌드**: 내보낸 ZIP을 macOS의 **Xcode**에서 직접 열어 빌드·실행·서명해야 합니다.
+Xratch IDE **does not** perform native Swift compilation, Xcode builds, code signing, IPA generation, device installation, or App Store distribution inside the browser.
 
-## 주요 기능
+- **What Xratch generates:** Clean SwiftUI source code (`ContentView.swift`, app entry point) from a shared UI AST and visual block workspace.
+- **What Xratch exports:** A structurally validated `.xcodeproj` ZIP archive (`project.pbxproj`, `Info.plist`, `Assets.xcassets`, generated Swift files, and export notes).
+- **How you build:** Unzip the archive on macOS and open the `.xcodeproj` in **Xcode** to compile, sign, and run on a simulator or device.
 
-- **통합 UI 스튜디오 (무대 자리 대체)**: 오른쪽 무대 영역에 선택한 시뮬레이터 기기 비율(`iPhone 16 Pro`, `iPhone SE`, `iPhone 16 Pro Max`, `iPad 세로/가로`)의 다크 스튜디오 프리뷰가 상시 배치됩니다.
-- **디자인 / 프리뷰 전환 & 유리(Glass) 토글**: 디자인 모드에서 요소를 직접 선택·배치하고, 프리뷰 모드에서 버튼·토글·슬라이더·텍스트필드·탭 전환을 확인하며 미리보기 전용 유리 질감을 켜고 끌 수 있습니다.
-- **SwiftUI 문법 기반 드래그-스냅 배치**:
-  - 카드형 팔레트(`⋮⋮` 핸들, `container` 배지)에서 시뮬레이터나 계층 트리로 드래그해 배치합니다.
-  - 리프 요소 내부 삽입, `NavigationStack` / `TabView` 중첩, `TabView` 최상위 `Spacer`·`Divider` 단독 배치, 순환 이동을 차단하고 안내합니다.
-  - 배치·이동·인라인 편집 결과는 **Blockly `xratchui_*` 블록**과 **실시간 SwiftUI 코드 뷰**에 즉시 반영됩니다.
-- **구조 검증 기반 Xcode ZIP 내보내기**: 배포 타깃 호환성(예: `NavigationStack`은 iOS 16+)과 프로젝트 구조를 검사한 뒤 ZIP으로 패키징합니다.
+---
 
-## 시작하기
+## Design Language &amp; Palette
 
-Node.js와 npm이 필요합니다.
+Xratch is permanently locked to a **Cosmic Purple Dark Glass** aesthetic inspired by translucent glass surfaces and Apple-style frosted controls.
+
+| Token | Value | Role |
+| :--- | :--- | :--- |
+| Deep Space Base | `#0b0718` → `#1d103d` | Nebula gradient backdrop |
+| Primary Violet | `#5a00ff` | Brand core, active states, `import` blocks |
+| Electric Purple | `#7c3aed` | Glass surface tint, snap indicators, active pills |
+| Glow Magenta | `#bf00ff` / `#e879f9` | Emblem gradient, selection glow, highlights |
+| Glass Border | `rgba(214, 186, 255, 0.26)` | Hairline bevel framing &amp; specular rim sheen |
+
+---
+
+## Key Features
+
+### 1. Integrated UI Stage Studio (No Sprites, No Scratch Stage)
+The legacy Scratch Stage and Sprite/Target pane have been completely removed. In their place sits an always-visible, floating **UI Stage Studio** sized to real simulator device ratios:
+- **Devices:** `iPhone 16 Pro (393×852)`, `iPhone SE (375×667)`, `iPhone 16 Pro Max (440×956)`, `iPad Portrait (768×1024)`, and `iPad Landscape (1024×768)`.
+- **Modes:** Switch between **Design** (select, drag-reorder, snap-drop from palette) and **Preview** (interact with buttons, toggles, sliders, text fields, and tabs).
+- **Glass Preview Toggle:** Preview-only frosted glass surface inside the device frame with Dynamic Island chrome.
+
+### 2. Grammar-Aware Drag &amp; Snap Placement
+Dragging components from the palette or moving existing nodes enforces SwiftUI layout rules before modifying the tree:
+- Axis-aware snap lines (`HStack` snaps left/right; vertical containers snap top/bottom; valid containers highlight for drop-inside).
+- Automatically blocks invalid structures such as leaf nodes receiving children, nested `NavigationStack` / `TabView`, standalone `Spacer` / `Divider` directly inside `TabView`, and cyclic ancestor-into-descendant drops.
+- Every drop immediately updates the shared UI AST, synchronizes the Blockly workspace, and regenerates SwiftUI code.
+
+### 3. Pure Swift / SwiftUI Block System
+All legacy Scratch categories (`Motion`, `Looks`, `Sound`, `Events`, `Control`, `Sensing`, `Operators`, `My Blocks`) have been removed.
+- **`import` tab (2 blocks only):** A **hat-shaped** `import [MODULE]` block and a **command-shaped** `import [MODULE]` block.
+- **C-Block wrapping shapes (`{ }`):** `struct`, `enum`, `protocol`, `extension`, `init`, `VStack`/`HStack`/`ZStack`/`List`/`ScrollView`/`NavigationStack`/`TabView`, `func`, `if`, `ForEach`, and `switch` all render with wrapping C-block mouths (`BlockType.CONDITIONAL`).
+- **Variables:** Native **"Make a Variable"** workflow (`custom="VARIABLE"`) paired with typed `@State`, `@Binding`, and `let` blocks supporting `String`, `Int`, `Double`, `Bool`, `[String]`, and `Color`.
+- **Swift Framework Modules (Extensions):** `Foundation`, `Combine`, `SwiftData`, `MapKit`, `Charts`, `Observation`, and `AVFoundation`.
+
+### 4. Cosmic Apple Glass TabView &amp; Controls
+- **Frosted Pill TabView:** Cleanly switch between **Blocks**, **Swift Code**, and **UI Tree** without cramped legacy editor tabs.
+- **Language &amp; Accessibility Menu:** Theme/block-color/accent switchers have been removed so this menu focuses exclusively on **Language** selection, **Auto-Translate Block Names** (`ko`, `en`, `ja`, `zh`), **Readability Mode**, and **Low-Glass (Memory-Saver) Mode**.
+- **Memory-Saver Prompt:** When a workspace reaches **40+ blocks**, Xratch displays a **"Save Memory"** glass banner offering a one-click toggle to reduce glass blur, block shadows, and floating animations.
+- **Advanced Settings Integration:** Choose your **Xcode project type** (`iOS App`, `macOS App`, `Multiplatform App`, `Widget Extension`, `App Clip`, `iOS App + Unit Tests`), configure **minimum OS target (`18.0` / `26.0`)**, and open floating glass drawers for **UI Designer**, **Swift Code**, and **Xcode Export**.
+
+---
+
+## Getting Started
+
+Requires **Node.js** and **npm**.
 
 ```sh
 npm install
 npm start
 ```
 
-개발 서버는 기본 포트 `8601`에서 시작합니다.
+The development server runs on `http://localhost:8601`.
+
+### Production Build &amp; Tests
 
 ```sh
-# Swift 코드 생성 및 UI AST 테스트
+# Production static build (used by Vercel)
+ROOT=/ npm run webpack
+
+# SwiftUI AST, syntax rules, and Xcode exporter tests
 npm run test:swift-codegen
 
-# GUI 린트 및 단위 테스트
+# GUI lint and unit tests
 npm test
 ```
 
-## 프로젝트 구조
+---
 
-- `src/containers/ui-stage-studio.jsx`: 무대 자리를 대체하는 통합 UI 디자이너 & 시뮬레이터 프리뷰
-- `src/containers/ui-designer-tab.jsx`: 카드형 팔레트, 인라인 편집 계층 트리, 속성 인스펙터, 실시간 SwiftUI 코드 미리보기
-- `src/lib/ui-project-context.jsx`: UI AST · 선택 상태 · 시뮬레이터 기기 · Blockly 블록 양방향 동기화
-- `swift-codegen/`: GUI/VM과 분리된 SwiftUI AST 문법 검증, 코드 생성기, Xcode ZIP 패키징 모듈
-- `docs/xratch-banner.svg`: `Glow-X` 로고 기반 애니메이션 README 배너
-- `static/xratch-logo.svg`: 웹 앱 브랜드 로고 및 SVG 파비콘
+## Project Structure
 
-## 라이선스와 출처
+| Path | Description |
+| :--- | :--- |
+| `src/containers/ui-stage-studio.jsx` | Integrated floating device simulator &amp; drag-snap canvas |
+| `src/containers/ui-designer-tab.jsx` | 2-column card palette, inline-editable hierarchy tree, root drop zone, live SwiftUI preview |
+| `src/containers/xcode-export-tab.jsx` | Xcode project ZIP exporter synced with Advanced Settings (`18.0`–`26.0`) |
+| `src/components/glass-surface/` | ReactBits-inspired volumetric `GlassSurface` component (SVG refraction + blur) |
+| `src/components/menu-bar/settings-menu.jsx` | Cosmic Apple Language, Auto-Translate, Readability &amp; Low-Glass menu |
+| `src/lib/make-toolbox-xml.js` | Swift/SwiftUI-only Blockly toolbox definition |
+| `src/lib/xcode-settings.js` | Shared Xcode project type &amp; deployment target (`18.0`–`26.0`) store |
+| `src/lib/xratch-preferences.js` | Shared multilingual labels, readability mode &amp; low-glass mode store |
+| `scratch-vm/src/extensions/xratchui/` | Swift/SwiftUI C-blocks, hat/command `import` blocks &amp; modifiers |
+| `swift-codegen/` | Isolated UI AST validator, drag-snap helpers, SwiftUI codegen &amp; `.xcodeproj` ZIP builder |
+| `docs/xratch-banner.svg` | Animated cosmic purple hero banner built from the Xratch Glow-X emblem |
 
-GUI 기반 코드는 **GPL-3.0**, `scratch-vm/`의 VM 기반 코드는 **MPL-2.0** 조건을 따릅니다. 원본 라이선스와 저작권 고지를 각 디렉터리에 보존했습니다. TurboWarp upstream README 사본은 `docs/UPSTREAM_TURBOWARP_README.md`에 있습니다.
+---
 
-- Upstream: [TurboWarp/scratch-gui](https://github.com/TurboWarp/scratch-gui), [TurboWarp/scratch-vm](https://github.com/TurboWarp/scratch-vm)
+## License &amp; Attribution
+
+- GUI code is licensed under **GPL-3.0**.
+- `scratch-vm/` is licensed under **MPL-2.0**.
+- Original copyright and license notices are preserved in each directory.
+- Upstream reference: [TurboWarp/scratch-gui](https://github.com/TurboWarp/scratch-gui) and [TurboWarp/scratch-vm](https://github.com/TurboWarp/scratch-vm).
+- Upstream TurboWarp README copy is retained at `docs/UPSTREAM_TURBOWARP_README.md`.

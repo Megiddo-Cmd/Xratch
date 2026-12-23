@@ -30,13 +30,13 @@ const GUI_MAP = {
     [GUI_LIGHT]: guiLight,
     [GUI_DARK]: guiDark
 };
-const GUI_DEFAULT = GUI_LIGHT;
+const GUI_DEFAULT = GUI_DARK;
 
 const BLOCKS_THREE = 'three';
 const BLOCKS_DARK = 'dark';
 const BLOCKS_HIGH_CONTRAST = 'high-contrast';
 const BLOCKS_CUSTOM = 'custom';
-const BLOCKS_DEFAULT = BLOCKS_THREE;
+const BLOCKS_DEFAULT = BLOCKS_DARK;
 const defaultBlockColors = blocksThree.blockColors;
 const BLOCKS_MAP = {
     [BLOCKS_THREE]: {

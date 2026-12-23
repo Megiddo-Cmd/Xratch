@@ -90,11 +90,11 @@ export const buildXcodeProjectFiles = ({
     if (usesNavigationStack && Number.isFinite(targetVersion) && targetVersion < 16) {
         availabilityDiagnostics.push({severity: 'error', path: 'deploymentTarget', message: 'NavigationStack requires iOS 16.0 or later; raise the deployment target before exporting.'});
     }
-    if (Number.isFinite(targetVersion) && (targetVersion < 18 || targetVersion > 26)) {
+    if (Number.isFinite(targetVersion) && targetVersion !== 18 && targetVersion !== 26) {
         availabilityDiagnostics.push({
             severity: 'warning',
             path: 'deploymentTarget',
-            message: `Configured deployment target (${deploymentTarget}) is outside the recommended 18.0–26.0 range.`
+            message: `Configured deployment target (${deploymentTarget}) should be 18.0 or 26.0.`
         });
     }
     const project = makeProjectFile({appName: name, bundleIdentifier: bundle, deploymentTarget});

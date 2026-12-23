@@ -4,18 +4,14 @@ const xmlClose = '</xml>';
 
 /**
  * Xratch Swift/SwiftUI-only toolbox XML.
- * All legacy Scratch categories (Motion, Looks, Sound, Events, Control, Sensing, Operators, Variables, My Blocks)
- * have been replaced with Swift language categories: import, 구조체, @State, SwiftUI View, Modifier, Flow / func.
+ * - Zero legacy Scratch categories (Motion, Looks, Sound, Events, Control, Sensing, Operators, My Blocks removed).
+ * - Uses native VARIABLE flyout (custom="VARIABLE") alongside typed @State blocks.
+ * - All wrapping blocks ({ }) use BlockType.CONDITIONAL (C-block shape).
  */
 const swiftImportCategory = () => `
     <category name="import" id="swiftImport" colour="#5A00FF" secondaryColour="#3E00B8">
-        <block type="xratchui_import_module"><field name="MODULE">SwiftUI</field></block>
+        <block type="xratchui_import_hat"><field name="MODULE">Foundation</field></block>
         <block type="xratchui_import_module"><field name="MODULE">Foundation</field></block>
-        <block type="xratchui_import_module"><field name="MODULE">Combine</field></block>
-        <block type="xratchui_import_module"><field name="MODULE">SwiftData</field></block>
-        <block type="xratchui_import_module"><field name="MODULE">MapKit</field></block>
-        <block type="xratchui_import_module"><field name="MODULE">Charts</field></block>
-        <block type="xratchui_import_module"><field name="MODULE">Observation</field></block>
     </category>
 `;
 
@@ -29,15 +25,15 @@ const swiftStructCategory = () => `
     </category>
 `;
 
-const swiftStateCategory = () => `
-    <category name="@State" id="swiftState" colour="#9B26FF" secondaryColour="#6B14B8">
+const swiftVariablesCategory = () => `
+    <category name="변수 (@State)" id="variables" colour="#9B26FF" secondaryColour="#6B14B8" custom="VARIABLE"></category>
+`;
+
+const swiftTypedStateCategory = () => `
+    <category name="타입 변수" id="swiftState" colour="#8B5CF6" secondaryColour="#5B21B6">
         <block type="xratchui_state_var"></block>
         <block type="xratchui_binding_var"></block>
-        <block type="xratchui_state_object"></block>
-        <block type="xratchui_observed_object"></block>
-        <block type="xratchui_environment_var"></block>
         <block type="xratchui_let_const"></block>
-        <block type="xratchui_var_decl"></block>
     </category>
 `;
 
@@ -62,19 +58,18 @@ const swiftViewCategory = () => `
 `;
 
 const swiftModifierCategory = () => `
-    <category name="Modifier" id="swiftModifier" colour="#A21CAF" secondaryColour="#701A75">
+    <category name="꾸미기" id="swiftModifier" colour="#A21CAF" secondaryColour="#701A75">
         <block type="xratchui_modifier_font"></block>
         <block type="xratchui_modifier_color"></block>
         <block type="xratchui_modifier_padding"></block>
         <block type="xratchui_modifier_background"></block>
         <block type="xratchui_modifier_corner"></block>
         <block type="xratchui_modifier_shadow"></block>
-        <block type="xratchui_modifier_frame"></block>
     </category>
 `;
 
 const swiftFlowCategory = () => `
-    <category name="Flow / func" id="swiftFlow" colour="#4F46E5" secondaryColour="#312E81">
+    <category name="흐름 / 함수" id="swiftFlow" colour="#4F46E5" secondaryColour="#312E81">
         <block type="xratchui_func_def"></block>
         <block type="xratchui_if_block"></block>
         <block type="xratchui_for_each"></block>
@@ -92,13 +87,13 @@ const makeToolboxXML = function (
         xmlOpen,
         swiftImportCategory(), categorySeparator,
         swiftStructCategory(), categorySeparator,
-        swiftStateCategory(), categorySeparator,
+        swiftVariablesCategory(), categorySeparator,
+        swiftTypedStateCategory(), categorySeparator,
         swiftViewCategory(), categorySeparator,
         swiftModifierCategory(), categorySeparator,
         swiftFlowCategory()
     ];
 
-    // Keep any explicitly loaded SwiftUI extension category except duplicate xratchui dump.
     for (const extensionCategory of categoriesXML) {
         if (extensionCategory && extensionCategory.id !== 'xratchui') {
             everything.push(categorySeparator, extensionCategory.xml);

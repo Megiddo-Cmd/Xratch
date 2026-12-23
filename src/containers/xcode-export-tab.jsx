@@ -87,7 +87,7 @@ const XcodeExportTab = () => {
                     </select>
                 </label>
                 <label>
-                    {'최소 OS 버전 (18.0 ~ 26.0)'}
+                    {'최소 OS 버전 (18.0 / 26.0)'}
                     <select
                         value={deploymentTarget}
                         onChange={event => updateSettings({deploymentTarget: event.target.value})}

@@ -15,6 +15,12 @@ import UIDesignerTab from '../../containers/ui-designer-tab.jsx';
 import UIStageStudio from '../../containers/ui-stage-studio.jsx';
 import XcodeExportTab from '../../containers/xcode-export-tab.jsx';
 import {UIProjectProvider} from '../../lib/ui-project-context.jsx';
+import {
+    loadXratchPreferences,
+    saveXratchPreferences,
+    subscribeXratchPreferences,
+    translateSwiftLabel
+} from '../../lib/xratch-preferences.js';
 import CostumeTab from '../../containers/costume-tab.jsx';
 import TargetPane from '../../containers/target-pane.jsx';
 import SoundTab from '../../containers/sound-tab.jsx';
@@ -75,6 +81,190 @@ const getFullscreenBackgroundColor = () => {
 };
 
 const fullscreenBackgroundColor = getFullscreenBackgroundColor();
+
+const countWorkspaceBlocks = vm => {
+    const targets = vm?.runtime?.targets || [];
+    let total = 0;
+    for (const target of targets) {
+        if (target?.isOriginal === false) continue;
+        total += Object.keys(target?.blocks?._blocks || {}).length;
+    }
+    return total;
+};
+
+const XratchStudioWorkspace = ({
+    basePath,
+    backpackHost,
+    backpackVisible,
+    blocksId,
+    blocksTabVisible,
+    canUseCloud,
+    intl,
+    onExtensionButtonClick,
+    onOpenCustomExtensionModal,
+    stageSize,
+    theme,
+    vm
+}) => {
+    const [activeView, setActiveView] = React.useState('blocks');
+    const [activePanel, setActivePanel] = React.useState(null);
+    const [prefs, setPrefs] = React.useState(() => loadXratchPreferences());
+    const [blockCount, setBlockCount] = React.useState(() => countWorkspaceBlocks(vm));
+    const [memoryDismissed, setMemoryDismissed] = React.useState(false);
+
+    React.useEffect(() => subscribeXratchPreferences(next => setPrefs(next)), []);
+
+    React.useEffect(() => {
+        const onOpenPanel = event => {
+            const next = event?.detail;
+            if (['designer', 'swift', 'xcode'].includes(next)) {
+                setActivePanel(next);
+            }
+        };
+        window.addEventListener('xratch:open-panel', onOpenPanel);
+        return () => window.removeEventListener('xratch:open-panel', onOpenPanel);
+    }, []);
+
+    React.useEffect(() => {
+        const refreshCount = () => setBlockCount(countWorkspaceBlocks(vm));
+        vm?.addListener?.('workspaceUpdate', refreshCount);
+        vm?.addListener?.('PROJECT_CHANGED', refreshCount);
+        refreshCount();
+        return () => {
+            vm?.removeListener?.('workspaceUpdate', refreshCount);
+            vm?.removeListener?.('PROJECT_CHANGED', refreshCount);
+        };
+    }, [vm]);
+
+    const showMemoryBanner = blockCount >= 40 && !prefs.lowGlassMode && !memoryDismissed;
+    const enableLowGlass = () => {
+        const next = saveXratchPreferences({...prefs, lowGlassMode: true});
+        setPrefs(next);
+        setMemoryDismissed(true);
+    };
+
+    const locale = intl?.locale || 'ko';
+    const tabItems = [
+        {id: 'blocks', label: translateSwiftLabel('blocks', locale, prefs.autoTranslateBlocks)},
+        {id: 'swift', label: translateSwiftLabel('swift', locale, prefs.autoTranslateBlocks)},
+        {id: 'designer', label: translateSwiftLabel('designer', locale, prefs.autoTranslateBlocks)}
+    ];
+
+    const panelTitles = {
+        designer: translateSwiftLabel('designer', locale, prefs.autoTranslateBlocks),
+        swift: translateSwiftLabel('swift', locale, prefs.autoTranslateBlocks),
+        xcode: 'Xcode 프로젝트 내보내기'
+    };
+
+    return (
+        <React.Fragment>
+            <div className={styles.xratchTabViewBar} role="tablist" aria-label="Workspace view switcher">
+                <div className={styles.xratchTabViewTrack}>
+                    {tabItems.map(item => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeView === item.id}
+                            className={classNames(
+                                styles.xratchTabPill,
+                                activeView === item.id && styles.xratchTabPillActive
+                            )}
+                            onClick={() => setActiveView(item.id)}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
+                </div>
+                {prefs.readabilityMode ? <span className={styles.xratchModeBadge}>{'가독성 ON'}</span> : null}
+                {prefs.lowGlassMode ? <span className={styles.xratchModeBadge}>{'절약 모드'}</span> : null}
+            </div>
+
+            {showMemoryBanner ? (
+                <div className={styles.xratchMemoryBanner} role="status">
+                    <div>
+                        <strong>{'메모리를 절약해 보세요'}</strong>
+                        <span>{`블록이 ${blockCount}개 이상입니다. 글래스 효과를 낮추면 더 쾌적하게 편집할 수 있습니다.`}</span>
+                    </div>
+                    <div className={styles.xratchMemoryActions}>
+                        <button type="button" onClick={enableLowGlass}>{'글래스 효과 낮추기'}</button>
+                        <button type="button" onClick={() => setMemoryDismissed(true)}>{'닫기'}</button>
+                    </div>
+                </div>
+            ) : null}
+
+            <Box className={styles.blocksWrapper} style={{display: activeView === 'blocks' ? undefined : 'none'}}>
+                <Blocks
+                    key={`${blocksId}/${theme.id}`}
+                    canUseCloud={canUseCloud}
+                    grow={1}
+                    isVisible={activeView === 'blocks' && blocksTabVisible !== false}
+                    options={{
+                        media: `${basePath}static/${theme.getBlocksMediaFolder()}/`
+                    }}
+                    stageSize={stageSize}
+                    onOpenCustomExtensionModal={onOpenCustomExtensionModal}
+                    theme={theme}
+                    vm={vm}
+                />
+            </Box>
+            {activeView === 'swift' ? (
+                <Box className={styles.xratchInlineViewPane}>
+                    <SwiftCodeTab vm={vm} />
+                </Box>
+            ) : null}
+            {activeView === 'designer' ? (
+                <Box className={styles.xratchInlineViewPane}>
+                    <UIDesignerTab />
+                </Box>
+            ) : null}
+            {activeView === 'blocks' ? (
+                <React.Fragment>
+                    <Box className={styles.extensionButtonContainer}>
+                        <button
+                            className={styles.extensionButton}
+                            title={intl.formatMessage(messages.addExtension)}
+                            onClick={onExtensionButtonClick}
+                        >
+                            <img
+                                className={styles.extensionButtonIcon}
+                                draggable={false}
+                                src={addExtensionIcon}
+                            />
+                        </button>
+                    </Box>
+                    <Box className={styles.watermark}>
+                        <Watermark />
+                    </Box>
+                </React.Fragment>
+            ) : null}
+            {backpackVisible ? (
+                <Backpack host={backpackHost} />
+            ) : null}
+            {activePanel ? (
+                <div
+                    className={styles.xratchFloatingDrawerBackdrop}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={panelTitles[activePanel]}
+                    onClick={() => setActivePanel(null)}
+                >
+                    <div className={styles.xratchFloatingDrawer} onClick={event => event.stopPropagation()}>
+                        <div className={styles.xratchDrawerHeader}>
+                            <strong>{panelTitles[activePanel]}</strong>
+                            <button type="button" onClick={() => setActivePanel(null)}>{'닫기'}</button>
+                        </div>
+                        <div className={styles.xratchDrawerBody}>
+                            {activePanel === 'designer' ? <UIDesignerTab /> : null}
+                            {activePanel === 'swift' ? <SwiftCodeTab vm={vm} /> : null}
+                            {activePanel === 'xcode' ? <XcodeExportTab /> : null}
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+        </React.Fragment>
+    );
+};
 
 const GUIComponent = props => {
     const {
@@ -335,130 +525,27 @@ const GUIComponent = props => {
                     <UIProjectProvider key={`ui-project-${projectId || 'local'}`} projectId={projectId} vm={vm}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
-                            <Tabs
-                                forceRenderTabPanel
-                                className={tabClassNames.tabs}
-                                selectedIndex={activeTabIndex}
-                                selectedTabClassName={tabClassNames.tabSelected}
-                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
-                                onSelect={onActivateTab}
-                            >
-                                <TabList className={tabClassNames.tabList}>
-                                    <Tab className={tabClassNames.tab}>
-                                        <img
-                                            draggable={false}
-                                            src={codeIcon()}
-                                        />
-                                        <FormattedMessage
-                                            defaultMessage="Blocks"
-                                            description="Button to get to the Scratch blocks editor"
-                                            id="gui.gui.codeTab"
-                                        />
-                                    </Tab>
-                                    <Tab
-                                        className={tabClassNames.tab}
-                                        onClick={onActivateCostumesTab}
-                                    >
-                                        <img
-                                            draggable={false}
-                                            src={costumesIcon()}
-                                        />
-                                        {targetIsStage ? (
-                                            <FormattedMessage
-                                                defaultMessage="Backdrops"
-                                                description="Button to get to the backdrops panel"
-                                                id="gui.gui.backdropsTab"
-                                            />
-                                        ) : (
-                                            <FormattedMessage
-                                                defaultMessage="Costumes"
-                                                description="Button to get to the costumes panel"
-                                                id="gui.gui.costumesTab"
-                                            />
-                                        )}
-                                    </Tab>
-                                    <Tab
-                                        className={tabClassNames.tab}
-                                        onClick={onActivateSoundsTab}
-                                    >
-                                        <img
-                                            draggable={false}
-                                            src={soundsIcon()}
-                                        />
-                                        <FormattedMessage
-                                            defaultMessage="Sounds"
-                                            description="Button to get to the sounds panel"
-                                            id="gui.gui.soundsTab"
-                                        />
-                                    </Tab>
-                                    <Tab className={tabClassNames.tab}>{'UI Designer'}</Tab>
-                                    <Tab className={tabClassNames.tab}>{'Swift'}</Tab>
-                                    <Tab className={tabClassNames.tab}>{'Xcode Export'}</Tab>
-                                </TabList>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    <Box className={styles.blocksWrapper}>
-                                        <Blocks
-                                            key={`${blocksId}/${theme.id}`}
-                                            canUseCloud={canUseCloud}
-                                            grow={1}
-                                            isVisible={blocksTabVisible}
-                                            options={{
-                                                media: `${basePath}static/${theme.getBlocksMediaFolder()}/`
-                                            }}
-                                            stageSize={stageSize}
-                                            onOpenCustomExtensionModal={onOpenCustomExtensionModal}
-                                            theme={theme}
-                                            vm={vm}
-                                        />
-                                    </Box>
-                                    <Box className={styles.extensionButtonContainer}>
-                                        <button
-                                            className={styles.extensionButton}
-                                            title={intl.formatMessage(messages.addExtension)}
-                                            onClick={onExtensionButtonClick}
-                                        >
-                                            <img
-                                                className={styles.extensionButtonIcon}
-                                                draggable={false}
-                                                src={addExtensionIcon}
-                                            />
-                                        </button>
-                                    </Box>
-                                    <Box className={styles.watermark}>
-                                        <Watermark />
-                                    </Box>
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    {costumesTabVisible ? <CostumeTab
-                                        vm={vm}
-                                    /> : null}
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    {soundsTabVisible ? <SoundTab vm={vm} /> : null}
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    <UIDesignerTab />
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    <SwiftCodeTab vm={vm} />
-                                </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
-                                    <XcodeExportTab />
-                                </TabPanel>
-                            </Tabs>
-                            {backpackVisible ? (
-                                <Backpack host={backpackHost} />
-                            ) : null}
+                            <XratchStudioWorkspace
+                                activeTabIndex={activeTabIndex}
+                                basePath={basePath}
+                                backpackHost={backpackHost}
+                                backpackVisible={backpackVisible}
+                                blocksId={blocksId}
+                                blocksTabVisible={blocksTabVisible}
+                                canUseCloud={canUseCloud}
+                                intl={intl}
+                                onActivateTab={onActivateTab}
+                                onExtensionButtonClick={onExtensionButtonClick}
+                                onOpenCustomExtensionModal={onOpenCustomExtensionModal}
+                                stageSize={stageSize}
+                                tabClassNames={tabClassNames}
+                                theme={theme}
+                                vm={vm}
+                            />
                         </Box>
 
-                        <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}>
+                        <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize], styles.xratchStageOnly)}>
                             <UIStageStudio />
-                            <Box className={styles.targetWrapper}>
-                                <TargetPane
-                                    stageSize={stageSize}
-                                    vm={vm}
-                                />
-                            </Box>
                         </Box>
                     </Box>
                     </UIProjectProvider>

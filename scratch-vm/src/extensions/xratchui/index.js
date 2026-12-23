@@ -3,7 +3,8 @@ const BlockType = require('../../extension-support/block-type');
 
 const componentTypes = ['Text', 'Button', 'Image', 'TextField', 'Toggle', 'Slider', 'Spacer', 'Divider'];
 const containerTypes = ['VStack', 'HStack', 'ZStack', 'List', 'ScrollView', 'NavigationStack', 'TabView'];
-const modules = ['SwiftUI', 'Foundation', 'Combine', 'SwiftData', 'MapKit', 'Charts', 'Observation'];
+const modules = ['Foundation', 'Combine', 'SwiftData', 'MapKit', 'Charts', 'Observation', 'AVFoundation'];
+const swiftTypes = ['String', 'Int', 'Double', 'Bool', '[String]', 'Color'];
 const depths = Array.from({length: 21}, (value, index) => String(index));
 const weights = ['regular', 'medium', 'semibold', 'bold', 'heavy', 'light'];
 const colors = ['primary', 'secondary', 'accentColor', 'purple', 'indigo', 'pink', 'blue', 'green', 'orange', 'red'];
@@ -14,25 +15,33 @@ class XratchUIBlocks {
         return {
             id: 'xratchui',
             name: 'SwiftUI',
-            color1: '#5A00FF',
-            color2: '#6E27E8',
-            color3: '#4416B5',
+            color1: '#6D28D9',
+            color2: '#5B21B6',
+            color3: '#4C1D95',
             blocks: [
-                // import
+                // import (hat-shaped + command-shaped)
+                {
+                    opcode: 'import_hat',
+                    blockType: BlockType.HAT,
+                    text: 'import [MODULE]',
+                    arguments: {
+                        MODULE: {type: ArgumentType.STRING, menu: 'modules', defaultValue: 'Foundation'}
+                    }
+                },
                 {
                     opcode: 'import_module',
                     blockType: BlockType.COMMAND,
                     text: 'import [MODULE]',
                     arguments: {
-                        MODULE: {type: ArgumentType.STRING, menu: 'modules', defaultValue: 'SwiftUI'}
+                        MODULE: {type: ArgumentType.STRING, menu: 'modules', defaultValue: 'Foundation'}
                     }
                 },
                 '---',
-                // 구조체 / 타입
+                // 구조체 / 타입 (C-block wrapping shape!)
                 {
                     opcode: 'struct_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'struct [NAME]: [PROTOCOL] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '구조체 [NAME] : [PROTOCOL]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'ContentView'},
                         PROTOCOL: {type: ArgumentType.STRING, defaultValue: 'View'}
@@ -40,8 +49,8 @@ class XratchUIBlocks {
                 },
                 {
                     opcode: 'enum_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'enum [NAME]: [RAW] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '열거형 [NAME] : [RAW]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'Route'},
                         RAW: {type: ArgumentType.STRING, defaultValue: 'Hashable'}
@@ -49,100 +58,65 @@ class XratchUIBlocks {
                 },
                 {
                     opcode: 'protocol_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'protocol [NAME] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '프로토콜 [NAME]',
                     arguments: {
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'IdentifiableItem'}
+                        NAME: {type: ArgumentType.STRING, defaultValue: 'Item'}
                     }
                 },
                 {
                     opcode: 'extension_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'extension [TYPE] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '확장 [TYPE]',
                     arguments: {
                         TYPE: {type: ArgumentType.STRING, defaultValue: 'ContentView'}
                     }
                 },
                 {
                     opcode: 'init_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'init([PARAMS]) {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '초기화 init([PARAMS])',
                     arguments: {
                         PARAMS: {type: ArgumentType.STRING, defaultValue: ''}
                     }
                 },
                 '---',
-                // @State / 프로퍼티 래퍼
+                // @State & Typed Variable blocks
                 {
                     opcode: 'state_var',
                     blockType: BlockType.COMMAND,
-                    text: '@State private var [NAME] = [VALUE]',
+                    text: '@State [NAME] : [VTYPE] = [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'count'},
+                        VTYPE: {type: ArgumentType.STRING, menu: 'swiftTypes', defaultValue: 'Int'},
                         VALUE: {type: ArgumentType.STRING, defaultValue: '0'}
                     }
                 },
                 {
                     opcode: 'binding_var',
                     blockType: BlockType.COMMAND,
-                    text: '@Binding var [NAME]: [TYPE]',
+                    text: '@Binding [NAME] : [VTYPE]',
                     arguments: {
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'isPresented'},
-                        TYPE: {type: ArgumentType.STRING, defaultValue: 'Bool'}
-                    }
-                },
-                {
-                    opcode: 'state_object',
-                    blockType: BlockType.COMMAND,
-                    text: '@StateObject private var [NAME] = [TYPE]()',
-                    arguments: {
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'store'},
-                        TYPE: {type: ArgumentType.STRING, defaultValue: 'AppStore'}
-                    }
-                },
-                {
-                    opcode: 'observed_object',
-                    blockType: BlockType.COMMAND,
-                    text: '@ObservedObject var [NAME]: [TYPE]',
-                    arguments: {
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'model'},
-                        TYPE: {type: ArgumentType.STRING, defaultValue: 'ViewModel'}
-                    }
-                },
-                {
-                    opcode: 'environment_var',
-                    blockType: BlockType.COMMAND,
-                    text: '@Environment(\\.[KEY]) private var [NAME]',
-                    arguments: {
-                        KEY: {type: ArgumentType.STRING, defaultValue: 'colorScheme'},
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'colorScheme'}
+                        NAME: {type: ArgumentType.STRING, defaultValue: 'isOn'},
+                        VTYPE: {type: ArgumentType.STRING, menu: 'swiftTypes', defaultValue: 'Bool'}
                     }
                 },
                 {
                     opcode: 'let_const',
                     blockType: BlockType.COMMAND,
-                    text: 'let [NAME] = [VALUE]',
+                    text: '상수 let [NAME] : [VTYPE] = [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'title'},
+                        VTYPE: {type: ArgumentType.STRING, menu: 'swiftTypes', defaultValue: 'String'},
                         VALUE: {type: ArgumentType.STRING, defaultValue: '"Xratch"'}
                     }
                 },
-                {
-                    opcode: 'var_decl',
-                    blockType: BlockType.COMMAND,
-                    text: 'var [NAME]: [TYPE] = [VALUE]',
-                    arguments: {
-                        NAME: {type: ArgumentType.STRING, defaultValue: 'message'},
-                        TYPE: {type: ArgumentType.STRING, defaultValue: 'String'},
-                        VALUE: {type: ArgumentType.STRING, defaultValue: '"Hello"'}
-                    }
-                },
                 '---',
-                // SwiftUI Layout & Component (linked with UI AST & drag-snap!)
+                // SwiftUI Layout Container (C-block wrapping shape, clean simplified label!)
                 {
                     opcode: 'container',
-                    blockType: BlockType.COMMAND,
-                    text: '[TYPE](title: [CONTENT], spacing: [SPACING]) {  // depth: [DEPTH] props: [PROPS]',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '[TYPE] [CONTENT] 간격 [SPACING]',
                     arguments: {
                         TYPE: {type: ArgumentType.STRING, menu: 'containers', defaultValue: 'VStack'},
                         CONTENT: {type: ArgumentType.STRING, defaultValue: 'Screen'},
@@ -154,7 +128,7 @@ class XratchUIBlocks {
                 {
                     opcode: 'component',
                     blockType: BlockType.COMMAND,
-                    text: '[TYPE]([CONTENT])  // depth: [DEPTH] props: [PROPS]',
+                    text: '[TYPE] [CONTENT]',
                     arguments: {
                         TYPE: {type: ArgumentType.STRING, menu: 'components', defaultValue: 'Text'},
                         CONTENT: {type: ArgumentType.STRING, defaultValue: 'Hello, Xratch!'},
@@ -163,11 +137,11 @@ class XratchUIBlocks {
                     }
                 },
                 '---',
-                // View Modifiers
+                // View Modifiers (simplified)
                 {
                     opcode: 'modifier_font',
                     blockType: BlockType.COMMAND,
-                    text: '.font(.system(size: [SIZE], weight: .[WEIGHT]))',
+                    text: '글꼴 크기 [SIZE] 굵기 [WEIGHT]',
                     arguments: {
                         SIZE: {type: ArgumentType.NUMBER, defaultValue: 17},
                         WEIGHT: {type: ArgumentType.STRING, menu: 'weights', defaultValue: 'semibold'}
@@ -176,7 +150,7 @@ class XratchUIBlocks {
                 {
                     opcode: 'modifier_color',
                     blockType: BlockType.COMMAND,
-                    text: '.foregroundStyle(.[COLOR])',
+                    text: '색상 [COLOR]',
                     arguments: {
                         COLOR: {type: ArgumentType.STRING, menu: 'colors', defaultValue: 'accentColor'}
                     }
@@ -184,7 +158,7 @@ class XratchUIBlocks {
                 {
                     opcode: 'modifier_padding',
                     blockType: BlockType.COMMAND,
-                    text: '.padding([VALUE])',
+                    text: '여백 [VALUE]',
                     arguments: {
                         VALUE: {type: ArgumentType.NUMBER, defaultValue: 16}
                     }
@@ -192,7 +166,7 @@ class XratchUIBlocks {
                 {
                     opcode: 'modifier_background',
                     blockType: BlockType.COMMAND,
-                    text: '.background(.[COLOR])',
+                    text: '배경 [COLOR]',
                     arguments: {
                         COLOR: {type: ArgumentType.STRING, menu: 'colors', defaultValue: 'purple'}
                     }
@@ -200,7 +174,7 @@ class XratchUIBlocks {
                 {
                     opcode: 'modifier_corner',
                     blockType: BlockType.COMMAND,
-                    text: '.clipShape(RoundedRectangle(cornerRadius: [RADIUS]))',
+                    text: '모서리 둥글게 [RADIUS]',
                     arguments: {
                         RADIUS: {type: ArgumentType.NUMBER, defaultValue: 16}
                     }
@@ -208,26 +182,17 @@ class XratchUIBlocks {
                 {
                     opcode: 'modifier_shadow',
                     blockType: BlockType.COMMAND,
-                    text: '.shadow(radius: [RADIUS])',
+                    text: '그림자 [RADIUS]',
                     arguments: {
                         RADIUS: {type: ArgumentType.NUMBER, defaultValue: 12}
                     }
                 },
-                {
-                    opcode: 'modifier_frame',
-                    blockType: BlockType.COMMAND,
-                    text: '.frame(width: [WIDTH], height: [HEIGHT])',
-                    arguments: {
-                        WIDTH: {type: ArgumentType.STRING, defaultValue: 'nil'},
-                        HEIGHT: {type: ArgumentType.STRING, defaultValue: 'nil'}
-                    }
-                },
                 '---',
-                // Flow / func
+                // Flow / func (C-block wrapping shape!)
                 {
                     opcode: 'func_def',
-                    blockType: BlockType.COMMAND,
-                    text: 'func [NAME]([PARAMS]) -> [RET] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '함수 [NAME]([PARAMS]) -> [RET]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, defaultValue: 'handleTap'},
                         PARAMS: {type: ArgumentType.STRING, defaultValue: ''},
@@ -236,16 +201,16 @@ class XratchUIBlocks {
                 },
                 {
                     opcode: 'if_block',
-                    blockType: BlockType.COMMAND,
-                    text: 'if [CONDITION] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '만약 [CONDITION] 이라면',
                     arguments: {
                         CONDITION: {type: ArgumentType.STRING, defaultValue: 'isEnabled'}
                     }
                 },
                 {
                     opcode: 'for_each',
-                    blockType: BlockType.COMMAND,
-                    text: 'ForEach([ITEMS], id: \\.self) { [VAR] in',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '반복 [ITEMS] 마다 [VAR]',
                     arguments: {
                         ITEMS: {type: ArgumentType.STRING, defaultValue: 'items'},
                         VAR: {type: ArgumentType.STRING, defaultValue: 'item'}
@@ -253,8 +218,8 @@ class XratchUIBlocks {
                 },
                 {
                     opcode: 'switch_block',
-                    blockType: BlockType.COMMAND,
-                    text: 'switch [VALUE] {',
+                    blockType: BlockType.CONDITIONAL,
+                    text: '선택 switch [VALUE]',
                     arguments: {
                         VALUE: {type: ArgumentType.STRING, defaultValue: 'state'}
                     }
@@ -262,6 +227,7 @@ class XratchUIBlocks {
             ],
             menus: {
                 modules: {acceptReporters: false, items: options(modules)},
+                swiftTypes: {acceptReporters: false, items: options(swiftTypes)},
                 containers: {acceptReporters: false, items: options(containerTypes)},
                 components: {acceptReporters: false, items: options(componentTypes)},
                 depths: {acceptReporters: false, items: options(depths)},
@@ -274,6 +240,7 @@ class XratchUIBlocks {
     getPrimitives () {
         const noop = () => {};
         return {
+            xratchui_import_hat: noop,
             xratchui_import_module: noop,
             xratchui_struct_def: noop,
             xratchui_enum_def: noop,
@@ -282,11 +249,7 @@ class XratchUIBlocks {
             xratchui_init_def: noop,
             xratchui_state_var: noop,
             xratchui_binding_var: noop,
-            xratchui_state_object: noop,
-            xratchui_observed_object: noop,
-            xratchui_environment_var: noop,
             xratchui_let_const: noop,
-            xratchui_var_decl: noop,
             xratchui_container: noop,
             xratchui_component: noop,
             xratchui_modifier_font: noop,
@@ -295,7 +258,6 @@ class XratchUIBlocks {
             xratchui_modifier_background: noop,
             xratchui_modifier_corner: noop,
             xratchui_modifier_shadow: noop,
-            xratchui_modifier_frame: noop,
             xratchui_func_def: noop,
             xratchui_if_block: noop,
             xratchui_for_each: noop,

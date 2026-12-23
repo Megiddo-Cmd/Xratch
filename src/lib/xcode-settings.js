@@ -8,7 +8,7 @@ export const XCODE_PROJECT_TYPES = [
 ];
 
 export const XCODE_MIN_VERSIONS = [
-    '18.0', '19.0', '20.0', '21.0', '22.0', '23.0', '24.0', '25.0', '26.0'
+    '18.0', '26.0'
 ];
 
 export const DEFAULT_XCODE_SETTINGS = {

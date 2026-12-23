@@ -428,15 +428,47 @@ Header.propTypes = {
     children: PropTypes.node
 };
 
-const XcodeProjectSettings = () => {
+const XcodeProjectSettings = ({onClose}) => {
     const [settings, setSettings] = React.useState(() => loadXcodeSettings());
     React.useEffect(() => subscribeXcodeSettings(next => setSettings(next)), []);
     const update = patch => {
         const next = saveXcodeSettings({...settings, ...patch});
         setSettings(next);
     };
+    const openToolPanel = panel => {
+        try {
+            window.dispatchEvent(new CustomEvent('xratch:open-panel', {detail: panel}));
+        } catch (error) { /* ignore */ }
+        if (onClose) onClose();
+    };
     return (
         <div className={styles.setting}>
+            <div className={styles.label}>
+                <strong>{'Xratch 도구 패널'}</strong>
+            </div>
+            <div style={{marginTop: '0.45rem', marginBottom: '0.85rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap'}}>
+                <button
+                    type="button"
+                    onClick={() => openToolPanel('designer')}
+                    style={{padding: '0.4rem 0.75rem', borderRadius: '8px', border: '1px solid #a995ff', background: 'rgba(124, 58, 237, 0.28)', color: '#fff', cursor: 'pointer', fontWeight: 600}}
+                >
+                    {'UI 디자이너 열기'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => openToolPanel('swift')}
+                    style={{padding: '0.4rem 0.75rem', borderRadius: '8px', border: '1px solid #a995ff', background: 'rgba(90, 0, 255, 0.28)', color: '#fff', cursor: 'pointer', fontWeight: 600}}
+                >
+                    {'Swift 코드 보기'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => openToolPanel('xcode')}
+                    style={{padding: '0.4rem 0.75rem', borderRadius: '8px', border: '1px solid #d946ef', background: 'rgba(191, 0, 255, 0.25)', color: '#fff', cursor: 'pointer', fontWeight: 600}}
+                >
+                    {'Xcode 내보내기'}
+                </button>
+            </div>
             <div className={styles.label}>
                 <strong>{'Xcode 프로젝트 타입'}</strong>
             </div>
@@ -445,7 +477,7 @@ const XcodeProjectSettings = () => {
                     aria-label="Xcode project type"
                     value={settings.projectType}
                     onChange={event => update({projectType: event.target.value})}
-                    style={{padding: '0.35rem 0.5rem', borderRadius: '4px', border: '1px solid #ccc'}}
+                    style={{padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #7c3aed', background: '#180f30', color: '#f3eeff'}}
                 >
                     {XCODE_PROJECT_TYPES.map(item => (
                         <option key={item.id} value={item.id}>{item.label}</option>
@@ -457,7 +489,7 @@ const XcodeProjectSettings = () => {
                         aria-label="Minimum deployment target"
                         value={settings.deploymentTarget}
                         onChange={event => update({deploymentTarget: event.target.value})}
-                        style={{padding: '0.35rem 0.5rem', borderRadius: '4px', border: '1px solid #ccc'}}
+                        style={{padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #7c3aed', background: '#180f30', color: '#f3eeff'}}
                     >
                         {XCODE_MIN_VERSIONS.map(version => (
                             <option key={version} value={version}>{version}</option>
@@ -466,7 +498,7 @@ const XcodeProjectSettings = () => {
                 </label>
             </div>
             <div className={styles.detail}>
-                {'Xratch는 SwiftUI 코드 생성 및 .xcodeproj ZIP 내보내기만 수행하며, 네이티브 빌드·서명·IPA 생성은 하지 않습니다. 설정값은 Xcode Export 탭과 실시간 동기화됩니다.'}
+                {'Xratch는 SwiftUI 코드 생성 및 .xcodeproj ZIP 내보내기만 수행하며, 네이티브 빌드·서명·IPA 생성은 하지 않습니다. 설정값은 Xcode 내보내기 패널과 실시간 동기화됩니다.'}
             </div>
         </div>
     );
@@ -481,9 +513,9 @@ const SettingsModalComponent = props => (
     >
         <Box className={styles.body}>
             <Header>
-                {'Xcode 프로젝트 설정'}
+                {'Xcode 프로젝트 및 도구'}
             </Header>
-            <XcodeProjectSettings />
+            <XcodeProjectSettings onClose={props.onClose} />
             <Header>
                 <FormattedMessage
                     defaultMessage="Featured"

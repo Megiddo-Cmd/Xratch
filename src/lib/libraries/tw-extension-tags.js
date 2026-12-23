@@ -1,4 +1,4 @@
-// Extension library filter tags — SwiftUI only for Xratch IDE.
+// Extension library filter tags — Swift framework modules only.
 export default [
-    {tag: 'swiftui', intlLabel: 'SwiftUI'}
+    {tag: 'modules', intlLabel: 'Swift Modules'}
 ];
