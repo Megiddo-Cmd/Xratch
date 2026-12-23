@@ -3,12 +3,8 @@ import {Theme} from '../lib/themes';
 const SET_THEME = 'scratch-gui/theme/SET_THEME';
 
 const forceDarkTheme = theme => {
-    const base = theme || Theme.light;
-    return Theme.create({
-        accent: 'purple',
-        gui: 'dark',
-        blocks: base.blocks || 'dark'
-    });
+    const blocks = theme && theme.blocks ? theme.blocks : 'dark';
+    return new Theme('purple', 'dark', blocks);
 };
 
 const initialState = {
