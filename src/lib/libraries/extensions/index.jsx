@@ -1,4 +1,4 @@
-import xratchLogo from '../../components/menu-bar/xratch-logo.svg';
+import xratchLogo from '../../../components/menu-bar/xratch-logo.svg';
 
 export default [
     {
