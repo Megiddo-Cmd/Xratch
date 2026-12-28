@@ -28,7 +28,7 @@
     "@turbowarp/scratch-render-fonts": "^1.0.0",
     "@turbowarp/scratch-storage": "^3.0.0",
     "@turbowarp/scratch-svg-renderer": "^2.0.0",
-    "@turbowarp/startaudiocontext": "^1.0.0",
+    "@turbowarp/startaudiocontext": "^1.1.0",
     "arraybuffer-loader": "^1.0.6",
     "autoprefixer": "^10.7.1",
     "balance-text": "3.3.1",
